@@ -1,0 +1,1012 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI 學習夥伴｜學生技能學習助手</title>
+<meta name="description" content="給國小畢業生帶到國中、高中的 AI 學習手冊：AI 好習慣、Gemini Notebook、學習教練技能、讀書方法。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* 版型：頁首＋六個分頁（開始／AI 好習慣／Gemini Notebook／學習教練技能／讀書方法／帶著走），每頁由卡片組成 */
+:root {
+  --bg: #FBF7EF; --surface: #FFFFFF; --ink: #1F2A2E; --muted: #5A666B; --line: #E4DCCB;
+  --brand: #1D5C63; --brand-ink: #FFFDF8; --brand-soft: #DCEEEC;
+  --sun: #E8A33D; --sun-soft: #FCEFD6; --coral: #C8553D; --coral-soft: #F9E1DA;
+  --green: #2F7D4F; --green-soft: #DFF1E5; --code-bg: #1D3438; --code-ink: #F3EFE6;
+  --font: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12191B; --surface: #1B2427; --ink: #E9E6DE; --muted: #A5B0B3; --line: #34413F;
+    --brand: #8CCBC9; --brand-ink: #0F1A1B; --brand-soft: #1F3537;
+    --sun: #F0B65A; --sun-soft: #3A2E18; --coral: #F08A72; --coral-soft: #3B231D;
+    --green: #7FCB98; --green-soft: #1C3324; --code-bg: #0C1416; --code-ink: #EDE8DE; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 17px; line-height: 1.7; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-left)) 64px; display: flex; flex-direction: column; gap: 20px; }
+a { color: var(--brand); }
+h1, h2, h3 { line-height: 1.3; text-wrap: balance; }
+h1 { font-size: clamp(30px, 5vw, 44px); font-weight: 900; color: var(--brand); margin: 4px 0; }
+h2 { font-size: 24px; margin: 0 0 4px; color: var(--brand); }
+h3 { font-size: 19px; margin: 0; }
+p { margin: 0; }
+.eyebrow { font-size: 14px; font-weight: 700; letter-spacing: .1em; color: var(--coral); }
+.lede { color: var(--muted); max-width: 62ch; }
+header .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 10px; }
+.stage-pick { display: inline-flex; gap: 6px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 6px 4px 14px; font-size: 15px; }
+.seg { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.seg button { font: inherit; font-size: 15px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.views { display: flex; flex-wrap: wrap; gap: 8px; position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0; border-bottom: 1px solid var(--line); }
+.views button { font: inherit; font-size: 16px; font-weight: 700; border: 2px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 14px; padding: 8px 14px; cursor: pointer; }
+.views button[aria-selected="true"] { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.view { display: flex; flex-direction: column; gap: 18px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card.tint { background: var(--brand-soft); border-color: transparent; }
+.card.sun { background: var(--sun-soft); border-color: transparent; }
+.card.teacher { background: repeating-linear-gradient(135deg, var(--surface), var(--surface) 14px, var(--sun-soft) 14px, var(--sun-soft) 28px); border: 2px dashed var(--sun); }
+.card.teacher > h2::before { content: "👩‍🏫 "; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.mini { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.tint .mini, .sun .mini { border-color: transparent; }
+.big-emoji { font-size: 30px; line-height: 1; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: 13px; border-radius: 999px; padding: 1px 10px; background: var(--brand-soft); color: var(--brand); font-weight: 700; }
+.chip.sun { background: var(--sun-soft); color: #8A5A10; }
+@media (prefers-color-scheme: dark) { .chip.sun { color: var(--sun); } }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { font: inherit; font-size: 15px; font-weight: 700; border: 2px solid var(--brand); background: var(--surface); color: var(--brand); border-radius: 12px; padding: 7px 14px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.btn.primary { background: var(--brand); color: var(--brand-ink); }
+.btn.warn { border-color: var(--coral); color: var(--coral); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.prompt { background: var(--code-bg); color: var(--code-ink); border-radius: 14px; padding: 16px; white-space: pre-wrap; word-break: break-word; font-size: 15px; line-height: 1.75; max-height: 420px; overflow: auto; margin: 0; font-family: var(--font); }
+.prompt .at { color: var(--sun); font-weight: 700; }
+code { font-family: Consolas, "Noto Sans TC", monospace; background: var(--brand-soft); color: var(--brand); padding: 0 5px; border-radius: 6px; font-size: .92em; }
+ol, ul { margin: 0; padding-left: 1.4em; }
+li + li { margin-top: 4px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+th { color: var(--brand); white-space: nowrap; }
+.tablewrap { overflow-x: auto; }
+label.field { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 15px; }
+label.field span.hint { font-weight: 400; color: var(--muted); font-size: 13px; }
+input[type=text], input[type=date], select, textarea { font: inherit; font-size: 16px; border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--surface); color: var(--ink); width: 100%; }
+textarea { min-height: 84px; resize: vertical; }
+.checks { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.checks label { display: inline-flex; gap: 6px; align-items: center; font-size: 15px; cursor: pointer; }
+.radios { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.radios label { border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 10px; cursor: pointer; display: flex; gap: 8px; align-items: flex-start; font-size: 15px; background: var(--surface); }
+.radios label:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); }
+.radios input { margin-top: 5px; }
+.status { min-height: 1.6em; font-size: 14px; color: var(--green); font-weight: 700; }
+.status.bad { color: var(--coral); }
+.light { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.light .mini { border-width: 0 0 0 8px; border-style: solid; }
+.light .g { border-color: var(--green); } .light .y { border-color: var(--sun); } .light .r { border-color: var(--coral); }
+.scn { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+.scn .seg button.g[aria-pressed="true"] { background: var(--green); border-color: var(--green); }
+.scn .seg button.y[aria-pressed="true"] { background: var(--sun); border-color: var(--sun); color: #2A1E05; }
+.scn .seg button.r[aria-pressed="true"] { background: var(--coral); border-color: var(--coral); }
+.fb { border-radius: 10px; padding: 8px 12px; font-size: 15px; }
+.fb.ok { background: var(--green-soft); } .fb.no { background: var(--coral-soft); }
+.skill-card .head { display: flex; gap: 12px; align-items: flex-start; }
+.skill-card .at-name { font-family: Consolas, monospace; color: var(--coral); font-weight: 700; font-size: 15px; }
+details > summary { cursor: pointer; font-weight: 700; color: var(--brand); }
+details .prompt { margin-top: 8px; }
+.timeline { display: flex; flex-direction: column; gap: 0; }
+.tl { display: grid; grid-template-columns: 120px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px dashed var(--line); }
+.tl .when { font-weight: 900; color: var(--brand); }
+.tl.now { background: var(--sun-soft); border-radius: 12px; padding-inline: 12px; }
+@media (max-width: 560px) { .tl { grid-template-columns: 1fr; gap: 4px; } }
+.sched li.done { text-decoration: line-through; color: var(--muted); }
+.mylist { display: flex; flex-direction: column; gap: 8px; }
+.mylist .item { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.badge { font-size: 13px; font-weight: 700; border-radius: 8px; padding: 1px 8px; }
+.badge.ok { background: var(--green-soft); color: var(--green); } .badge.bad { background: var(--coral-soft); color: var(--coral); }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 12px; font-size: 15px; z-index: 20; box-shadow: 0 6px 24px rgba(0,0,0,.2); }
+footer { color: var(--muted); font-size: 13px; text-align: center; border-top: 1px solid var(--line); padding-top: 16px; }
+.plan td:first-child { white-space: nowrap; font-weight: 700; }
+@media (max-width: 560px) { .card { padding: 16px; } .views { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; } .views button { font-size: 15px; padding: 6px 10px; white-space: nowrap; flex: none; } }
+@media (max-width: 860px) { .card[style*="sticky"] { position: static !important; } }
+@media print {
+  .views, header .row, .btns, .toast, footer .noprint { display: none !important; }
+  .view[hidden] { display: none !important; }
+  body { background: #fff; }
+  .card { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">國小畢業禮物｜帶到國中、高中都能用</div>
+  <h1>我的 AI 學習夥伴</h1>
+  <p class="lede">用 Gemini 和 Gemini Notebook 幫自己學習，而不是幫自己偷懶。這裡有 AI 好習慣、整理課本的方法、10 個學習教練技能，還有一路用到高中的讀書方法。</p>
+  <div class="row">
+    <div class="stage-pick">我現在是
+      <div class="seg" id="stage-seg" role="group" aria-label="我的階段">
+        <button type="button" data-stage="國小" aria-pressed="false">國小</button>
+        <button type="button" data-stage="國中" aria-pressed="false">國中</button>
+        <button type="button" data-stage="高中" aria-pressed="false">高中</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="views" role="tablist" aria-label="分頁" id="views">
+  <button type="button" role="tab" data-view="start" aria-selected="true">🧭 開始</button>
+  <button type="button" role="tab" data-view="ai" aria-selected="false">🚦 AI 好習慣</button>
+  <button type="button" role="tab" data-view="notebook" aria-selected="false">📒 Gemini Notebook</button>
+  <button type="button" role="tab" data-view="skills" aria-selected="false">🧑‍🏫 學習教練技能</button>
+  <button type="button" role="tab" data-view="study" aria-selected="false">📚 讀書方法</button>
+  <button type="button" role="tab" data-view="takeaway" aria-selected="false">🎒 帶著走</button>
+</nav>
+
+<!-- ============ 開始 ============ -->
+<section class="view" id="view-start" role="tabpanel">
+
+  <div class="card tint">
+    <h2>這個學習夥伴可以幫你做什麼？</h2>
+    <div class="grid3">
+      <div class="mini"><div class="big-emoji">🚦</div><h3>AI 好習慣</h3><p class="small">什麼可以讓 AI 幫、什麼不行；AI 也會說錯，怎麼查證。</p><button class="btn" data-goto="ai">去看看 →</button></div>
+      <div class="mini"><div class="big-emoji">📒</div><h3>Gemini Notebook</h3><p class="small">把課本、講義放進去，做重點整理、學習卡、小測驗、心智圖。</p><button class="btn" data-goto="notebook">去看看 →</button></div>
+      <div class="mini"><div class="big-emoji">🧑‍🏫</div><h3>學習教練技能</h3><p class="small">10 個現成的教練：讀書、考考我、作文、英文、錯題、把課本做成網頁…，打 @ 就叫出來。</p><button class="btn" data-goto="skills">去看看 →</button></div>
+      <div class="mini"><div class="big-emoji">📚</div><h3>讀書方法</h3><p class="small">主動回想、間隔複習、費曼學習法…，加上國中到高中的升學地圖。</p><button class="btn" data-goto="study">去看看 →</button></div>
+      <div class="mini"><div class="big-emoji">🎒</div><h3>帶著走</h3><p class="small">下載技能包、口袋手冊、備份你的資料；畢業前記得「搬家」。</p><button class="btn" data-goto="takeaway">去看看 →</button></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>我的三個約定</h2>
+    <ol>
+      <li><b>AI 是教練，不是代筆。</b>用 AI 讓自己更懂，作業和作品要是自己做的。</li>
+      <li><b>AI 會說錯，要查證。</b>重要的事、數字、年份，要對照課本或可靠的網站。</li>
+      <li><b>不給 AI 個資。</b>真實姓名、電話、地址、身分證字號、密碼、照片裡的臉，都不要放進去。</li>
+    </ol>
+  </div>
+
+  <div class="card" id="account-card">
+    <h2>帳號與年齡：我可以用嗎？</h2>
+    <p>Gemini 和 Gemini Notebook 需要登入 Google 帳號。能不能用、能用哪些功能，要看你用哪一種帳號：</p>
+    <div class="tablewrap"><table>
+      <tr><th></th><th>🏫 學校的教育版帳號</th><th>👨‍👩‍👧 家長協助的個人帳號</th></tr>
+      <tr><th>誰決定能不能用</th><td>學校的帳號管理員（老師會告訴你）</td><td>未滿 13 歲：家長用 Family Link 開啟；滿 13 歲：自己的帳號</td></tr>
+      <tr><th>Gemini</th><td>學校開放後可以用</td><td>未滿 13 歲要家長在 Family Link 開啟</td></tr>
+      <tr><th>Gemini Notebook</th><td>學校開放後可以用（不限年齡）</td><td>滿 13 歲才可以用</td></tr>
+      <tr><th>技能（@ 叫出教練）</th><td>2026 年 10 月起陸續開放，要看學校設定</td><td>可能要滿 18 歲；沒有就用「開場提示詞」</td></tr>
+      <tr><th>畢業以後</th><td>帳號可能被停用 → <b>畢業前要搬家</b></td><td>一直跟著你</td></tr>
+    </table></div>
+    <p class="small muted">以上是 <span data-ui="checked"></span> 查到的規定，Google 常常更新；實際能不能用，以學校和 Google 當時的畫面為準。找不到「技能」也沒關係，每個教練都附「開場提示詞」，貼上就能用。</p>
+    <details>
+      <summary>給家長的說明</summary>
+      <div class="small" style="margin-top:8px">
+        <p>這份網頁是老師送給畢業生的學習工具，教孩子把 AI 當「讀書教練」：先引導思考、不直接給答案，並提醒查證與保護個資。所有教練技能都內建這些規則（可以在「學習教練技能」頁打開「看完整說明」檢查）。</p>
+        <p style="margin-top:6px">孩子未滿 13 歲時，個人帳號需由家長透過 Google Family Link 管理並開啟 Gemini；Gemini Notebook 的個人帳號須滿 13 歲。建議放在客廳等看得到的地方使用，並和孩子一起看看他問了什麼。</p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ============ AI 好習慣 ============ -->
+<section class="view" id="view-ai" role="tabpanel" hidden>
+  <div class="card">
+    <h2>🚦 AI 使用紅綠燈</h2>
+    <p class="muted">同一個 AI，用法不同，結果完全不一樣。先看老師的規定：老師說這份作業不能用 AI，就不要用。</p>
+    <div class="light">
+      <div class="mini g"><h3>🟢 綠燈：放心用</h3><ul class="small">
+        <li>看不懂時，請 AI 換個說法、舉例子</li>
+        <li>請 AI 出題考自己、做學習卡</li>
+        <li>整理自己的筆記、排複習計畫</li>
+        <li>自己寫完後，請 AI 挑錯字、給建議</li></ul></div>
+      <div class="mini y"><h3>🟡 黃燈：小心用</h3><ul class="small">
+        <li>查資料：AI 可能說錯，要查證</li>
+        <li>請 AI 給點子：要自己選、自己改</li>
+        <li>翻譯：先自己試，再對照 AI 的</li>
+        <li>AI 整理的重點：要對照課本，可能漏掉</li></ul></div>
+      <div class="mini r"><h3>🔴 紅燈：不可以</h3><ul class="small">
+        <li>叫 AI 寫作業、作文，直接交出去</li>
+        <li>考試、測驗時偷偷用 AI</li>
+        <li>把自己或別人的個資放進去</li>
+        <li>用 AI 做取笑、欺負別人的東西</li></ul></div>
+    </div>
+  </div>
+
+  <div class="card" id="scn-card">
+    <h2>情境判斷：這樣用是什麼燈？</h2>
+    <p class="muted small">每題按一個燈號，馬上看到說明。<span id="scn-score"></span></p>
+    <div id="scn-list"></div>
+    <div class="btns"><button class="btn" id="scn-reset">重新作答</button></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>🔍 AI 也會說錯：查證三步</h2>
+      <p class="small">AI 有時候會很有自信地說出錯的事（叫做「幻覺」），像是編出不存在的書、算錯數字、記錯年份。</p>
+      <ol>
+        <li><b>找來源：</b>問 AI「這是從哪裡來的？」，自己點開看。</li>
+        <li><b>比一比：</b>至少找兩個可靠的來源（課本、政府或學術網站、百科）對照。</li>
+        <li><b>問大人：</b>還是不確定，就問老師或爸媽。</li>
+      </ol>
+      <p class="small muted">Gemini Notebook 只根據你放進去的資料回答，還會標出處，比較不容易亂說，但也要點出處確認。</p>
+    </div>
+    <div class="card">
+      <h2>🔒 這些不要放進 AI</h2>
+      <ul>
+        <li>真實姓名、學號、班級座號</li>
+        <li>電話、地址、身分證字號</li>
+        <li>帳號密碼、驗證碼</li>
+        <li>有臉的照片、別人的照片</li>
+        <li>家人或同學的秘密</li>
+      </ul>
+      <p class="small muted">要問有關人的事，就用「我的同學 A」「某位朋友」代替。</p>
+    </div>
+  </div>
+
+  <div class="card sun">
+    <h2>✍️ 誠實說明我用了 AI</h2>
+    <p>老師允許用 AI 的作業，在最後加一句說明，就是誠實的好習慣：</p>
+    <pre class="prompt" id="honest-text">本作業使用 Gemini 協助：發想題目、檢查錯字。內容與文字由我自己完成，資料已對照課本查證。</pre>
+    <div class="btns"><button class="btn" data-copy="honest-text">複製這句</button></div>
+  </div>
+</section>
+
+<!-- ============ Gemini Notebook ============ -->
+<section class="view" id="view-notebook" role="tabpanel" hidden>
+  <div class="card tint">
+    <h2>📒 Gemini Notebook 是什麼？</h2>
+    <p>Gemini Notebook（以前叫 NotebookLM）像一個<b>只讀你給它的資料</b>的學習助手。你把課本、講義、筆記放進去，它就根據這些資料回答，還會標出是哪一段說的。</p>
+    <div class="grid3">
+      <div class="mini"><b>① 建立筆記本</b><p class="small">一科一本，例如「國一自然」。</p></div>
+      <div class="mini"><b>② 加入來源</b><p class="small">上傳 PDF、拍照的講義、Google 文件、網址或 YouTube 影片。</p></div>
+      <div class="mini"><b>③ 問問題</b><p class="small">在對話框提問，點回答裡的數字看出處。</p></div>
+      <div class="mini"><b>④ 用工作室</b><p class="small">一鍵做出學習卡、測驗、心智圖、語音摘要、報告。</p></div>
+    </div>
+    <div class="btns"><a class="btn primary" data-link="notebook" target="_blank" rel="noopener">開啟 Gemini Notebook ↗</a></div>
+    <p class="small muted">介面名稱於 <span data-ui="checked"></span> 確認，如果畫面不一樣，以當時的選單為準。來源只放課本、講義和你自己的筆記，不要放含有同學個資的檔案。</p>
+  </div>
+
+  <div class="grid2" style="align-items:start">
+    <div class="card" id="nb-form">
+      <h2>提示詞產生器</h2>
+      <p class="small muted">選好條件，右邊（手機在下面）就會組好一段提示詞，複製後貼到 Gemini Notebook 的對話框。</p>
+      <label class="field">我的年級
+        <select id="nb-grade"><option>國小高年級</option><option>國中一年級</option><option>國中二年級</option><option>國中三年級</option><option>高中</option></select>
+      </label>
+      <label class="field">科目
+        <select id="nb-subject"><option>國語文</option><option>英語</option><option>數學</option><option>自然</option><option>社會</option><option>其他</option></select>
+      </label>
+      <label class="field">範圍 <span class="hint">例如：第 3 課、2-1 一元一次方程式</span>
+        <input type="text" id="nb-range" placeholder="這次放進來源的單元">
+      </label>
+      <div class="field"><b>我想做什麼</b>
+        <div class="radios" id="nb-task"></div>
+      </div>
+      <div class="field"><b>加上這些要求</b>
+        <div class="checks" id="nb-opts"></div>
+      </div>
+    </div>
+    <div class="card" style="position:sticky;top:70px">
+      <h2 id="nb-out-title">提示詞</h2>
+      <pre class="prompt" id="nb-out"></pre>
+      <div class="btns">
+        <button class="btn primary" data-copy="nb-out">複製提示詞</button>
+        <a class="btn" data-link="notebook" target="_blank" rel="noopener">開啟 Gemini Notebook ↗</a>
+      </div>
+      <div class="mini sun small" id="nb-tip"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🎛️ 工作室（Studio）功能怎麼用來讀書</h2>
+    <div class="tablewrap"><table>
+      <tr><th>功能</th><th>適合拿來</th><th>小技巧</th></tr>
+      <tr><td>學習卡（閃卡）</td><td>背名詞、單字、公式</td><td>翻牌前先自己說答案（主動回想），答錯的卡多練幾次</td></tr>
+      <tr><td>測驗</td><td>段考前檢查自己</td><td>錯的題目點「解釋」，再回課本找那一段</td></tr>
+      <tr><td>心智圖</td><td>看一整章的架構</td><td>看完蓋起來，自己畫一次再對照</td></tr>
+      <tr><td>語音摘要</td><td>通勤、睡前複習</td><td>可以要求「用國中生聽得懂的方式、10 分鐘內」</td></tr>
+      <tr><td>報告／學習指南</td><td>整理重點、名詞解釋</td><td>跟課本對照，把漏掉的補上去</td></tr>
+      <tr><td>互動網頁</td><td>做一個複習小遊戲</td><td>在對話框輸入「幫我生成網頁：」加上你想要的樣子</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<!-- ============ 學習教練技能 ============ -->
+<section class="view" id="view-skills" role="tabpanel" hidden>
+  <div class="card tint">
+    <h2>🧑‍🏫 技能是什麼？</h2>
+    <p>技能（Skill）就像一份「教練說明書」：寫好它要怎麼幫你，存進 Gemini 以後，打 <code>@名字</code> 就能叫出這位教練。這裡的 10 個教練都內建同樣的規則：<b>先問你、給提示、不直接給答案、提醒查證、保護個資</b>。</p>
+    <div class="grid2">
+      <div class="mini"><h3>方法 A：有「技能」功能</h3>
+        <ol class="small"><li>按教練卡片的「下載技能包」</li><li>在 Gemini 網頁版進入 <span data-ui="skillCreate"></span>，選 <span data-ui="upload"></span>，選剛下載的 .zip</li><li>新對話打 <code>@名字</code> 加上你的問題</li></ol>
+        <p class="small muted">上傳技能要用電腦的網頁版。</p></div>
+      <div class="mini"><h3>方法 B：沒有「技能」功能也能用</h3>
+        <ol class="small"><li>按「複製開場提示詞」</li><li>開一個新對話，貼上送出</li><li>Gemini 打完招呼後，就照教練的方式陪你學</li></ol>
+        <p class="small muted">每次開新對話都要重貼一次；手機也可以用。</p></div>
+    </div>
+    <div class="btns"><a class="btn primary" data-link="gemini" target="_blank" rel="noopener">開啟 Gemini ↗</a></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center">
+      <h2>10 個學習教練</h2>
+      <div class="seg" id="skill-filter" role="group" aria-label="依階段篩選">
+        <button type="button" data-f="全部" aria-pressed="true">全部</button>
+        <button type="button" data-f="國小" aria-pressed="false">國小</button>
+        <button type="button" data-f="國中" aria-pressed="false">國中</button>
+        <button type="button" data-f="高中" aria-pressed="false">高中</button>
+      </div>
+    </div>
+    <div class="grid2" id="skill-cards"></div>
+    <div class="btns"><button class="btn" id="dl-all-skills">⬇ 一次下載 10 個技能包 (.zip)</button></div>
+  </div>
+
+
+  <div class="card" id="html-tool">
+    <h2>🌐 貼上程式碼變網頁</h2>
+    <p>用 <code>@chapter-to-webpage</code> 或 <code>@quiz-site-maker</code> 做網頁時，如果 Gemini 給你的是一大段程式碼：按程式碼區塊右上角的「複製」，貼到下面，先預覽，沒問題就下載成 <code>.html</code>。下載的檔案連按兩下就能打開，不用網路。</p>
+    <label class="field">網頁程式碼 <span class="hint">從 <code>&lt;!DOCTYPE html&gt;</code> 或 <code>&lt;html&gt;</code> 開始；多貼了 ```html 也沒關係</span>
+      <textarea id="ht-code" spellcheck="false" style="min-height:140px;font-family:Consolas,monospace;font-size:13px" placeholder="把 Gemini 給的程式碼貼在這裡"></textarea>
+    </label>
+    <label class="field">檔名 <span class="hint">例如：電磁作用_翻牌卡、台灣的地形_題庫</span>
+      <input type="text" id="ht-name" value="我的學習網頁" autocomplete="off">
+    </label>
+    <div class="btns">
+      <button class="btn primary" id="ht-preview">👀 預覽</button>
+      <button class="btn" id="ht-dl">⬇ 下載成 .html</button>
+      <button class="btn" id="ht-clear">清空</button>
+    </div>
+    <div class="status" id="ht-status"></div>
+    <iframe id="ht-frame" title="網頁預覽" sandbox="allow-scripts allow-modals" hidden style="width:100%;height:480px;border:2px solid var(--line,#ddd);border-radius:12px;background:#fff"></iframe>
+    <p class="small muted">✅ 做好後的檢查：每個按鈕都點一次、每張卡片都翻一次，內容對照課本。發現錯誤，告訴 Gemini「第幾張卡片寫錯了」，請它只改那裡。網頁裡不要放自己或同學的姓名、學校、照片。</p>
+  </div>
+
+  <div class="grid2" style="align-items:start">
+    <div class="card" id="builder">
+      <h2>🛠️ 做一個自己的教練</h2>
+      <label class="field">技能名稱（英文） <span class="hint">小寫英文、數字和連字號 -，例如 <code>my-math-coach</code></span>
+        <input type="text" id="b-name" value="my-study-buddy" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="status" id="b-name-check"></div>
+      <label class="field">中文小名 <span class="hint">給自己看的，例如：我的數學教練</span>
+        <input type="text" id="b-title" value="我的讀書夥伴">
+      </label>
+      <label class="field">什麼時候叫它？ <span class="hint">寫出你會說的話，Gemini 用這句判斷要不要用這個技能</span>
+        <input type="text" id="b-when" value="我在寫數學作業卡住、想弄懂題目的時候">
+      </label>
+      <label class="field">科目
+        <select id="b-subject"><option>不限科目</option><option>國語文</option><option>英語</option><option>數學</option><option>自然</option><option>社會</option></select>
+      </label>
+      <div class="field"><b>教練的風格</b><div class="checks" id="b-style"></div></div>
+      <label class="field">我的特別要求 <span class="hint">選填，例如：我容易粗心，每題提醒我檢查單位</span>
+        <textarea id="b-extra"></textarea>
+      </label>
+      <p class="small muted">🔒「一定要遵守的規則」（不直接給答案、查證、個資、找大人幫忙）會自動加進去，不能拿掉。</p>
+    </div>
+    <div class="card" style="position:sticky;top:70px">
+      <div class="seg" id="b-mode" role="group" aria-label="預覽">
+        <button type="button" data-m="open" aria-pressed="true">開場提示詞</button>
+        <button type="button" data-m="md" aria-pressed="false">SKILL.md</button>
+      </div>
+      <pre class="prompt" id="b-out"></pre>
+      <div class="btns">
+        <button class="btn primary" id="b-copy">複製</button>
+        <button class="btn" id="b-dl">下載技能包</button>
+        <button class="btn" id="b-save">存進我的清單</button>
+      </div>
+      <div class="status" id="b-status"></div>
+    </div>
+  </div>
+
+  <div class="card" id="mylist-card">
+    <h2>⭐ 我的技能清單</h2>
+    <p class="small muted">存在這台電腦的瀏覽器裡。換電腦前，按「匯出全部」帶走；到新電腦按「匯入」放回來。</p>
+    <div class="mylist" id="mylist"></div>
+    <div class="btns">
+      <button class="btn" id="my-export">⬇ 匯出全部 (.zip)</button>
+      <label class="btn" for="my-import">⬆ 匯入 (.zip／.md)</label>
+      <input type="file" id="my-import" accept=".zip,.md" multiple hidden>
+    </div>
+    <div class="status" id="my-status"></div>
+  </div>
+</section>
+
+<!-- ============ 讀書方法 ============ -->
+<section class="view" id="view-study" role="tabpanel" hidden>
+  <div class="card">
+    <h2>📚 六個科學證實有效的讀書方法</h2>
+    <p class="muted small">每個方法都配一個 AI 用法，按「複製」貼到 Gemini 就能開始。</p>
+    <div class="grid2" id="methods"></div>
+  </div>
+
+  <div class="card" id="sr-card">
+    <h2>🗓️ 間隔複習排程</h2>
+    <p class="small">學過的東西，隔 1 天、3 天、7 天、14 天、30 天各複習一次，最不容易忘。填好下面的資料，幫你算出複習日期，還可以存進手機或 Google 日曆。</p>
+    <div class="grid2">
+      <label class="field">學了什麼 <input type="text" id="sr-what" value="數學 2-1 一元一次方程式"></label>
+      <label class="field">第一次學的日期 <input type="date" id="sr-date"></label>
+    </div>
+    <ul class="sched" id="sr-list"></ul>
+    <div class="btns">
+      <button class="btn primary" id="sr-add">加入我的複習表</button>
+      <button class="btn" id="sr-ics">⬇ 下載行事曆檔 (.ics)</button>
+    </div>
+    <div class="status" id="sr-status"></div>
+    <div id="sr-mine"></div>
+  </div>
+
+  <div class="card" id="roadmap">
+    <h2>🗺️ 升學地圖：從國小畢業到高中</h2>
+    <p class="small muted">上方選「我現在是」，會標出你現在的位置。</p>
+    <div class="timeline" id="timeline"></div>
+  </div>
+</section>
+
+<!-- ============ 帶著走 ============ -->
+<section class="view" id="view-takeaway" role="tabpanel" hidden>
+  <div class="card tint">
+    <h2>🎒 四樣可以帶走的東西</h2>
+    <div class="grid2">
+      <div class="mini"><div class="big-emoji">🌐</div><h3>這個網頁</h3>
+        <p class="small" id="site-line">把這個 .html 檔存到雲端硬碟或隨身碟，在哪台電腦都能打開（不用網路也能用大部分功能）。</p>
+        <p class="small" id="site-url-line" hidden>也可以用網址打開：<a id="site-url" target="_blank" rel="noopener"></a></p></div>
+      <div class="mini"><div class="big-emoji">📖</div><h3>口袋手冊</h3>
+        <p class="small">A5 小冊子：約定、紅綠燈、Notebook 用法、10 個教練的開場提示詞、讀書方法。可以印出來放書包。</p>
+        <div class="btns"><a class="btn" href="學生AI學習手冊.pdf" target="_blank" rel="noopener">打開手冊 PDF</a></div></div>
+      <div class="mini"><div class="big-emoji">🧑‍🏫</div><h3>10 個技能包</h3>
+        <p class="small">一次下載，以後換帳號也能重新上傳。</p>
+        <div class="btns"><button class="btn" data-dl-all>⬇ 下載 10 個技能包</button></div></div>
+      <div class="mini"><div class="big-emoji">💾</div><h3>我的資料</h3>
+        <p class="small">我的技能清單、複習表、情境作答、搬家清單，備份成一個檔案。</p>
+        <div class="btns"><button class="btn" id="bk-export">⬇ 備份我的資料</button><label class="btn" for="bk-import">⬆ 還原</label><input type="file" id="bk-import" accept=".json" hidden></div>
+        <div class="status" id="bk-status"></div></div>
+    </div>
+  </div>
+
+  <div class="card" id="move-card">
+    <h2>🏠 畢業搬家清單</h2>
+    <p class="small">學校帳號畢業後可能被停用，裡面的對話、筆記本、技能都會跟著不見。<b>畢業前</b>照著做一遍，打勾會記住。</p>
+    <div id="move-list"></div>
+    <p class="small muted" id="move-count"></p>
+  </div>
+
+  <div class="card sun">
+    <h2>💌 給未來的自己</h2>
+    <p class="small">寫下你想對國中的自己說的一句話，會存在這台電腦，也會一起備份。</p>
+    <textarea id="future-note" placeholder="例如：遇到不會的題目，先自己想 5 分鐘再問教練！"></textarea>
+  </div>
+</section>
+
+<footer>
+  <p><span id="app-name"></span>　｜　<span class="noprint">資料只存在你的瀏覽器，不會上傳。</span>　｜　Gemini 介面與年齡規定 <span data-ui="checked"></span> 確認</p>
+  <p>© Jyun Han Chen</p>
+</footer>
+</div>
+
+<script>
+/* ============ 版本與 Gemini 介面設定（Google 改版時只改這裡） ============ */
+window.APP_VERSION = "1.1.0";
+window.APP_EDITION = "學生版";
+window.SITE_URL = "";                                  /* 公開網址（GitHub Pages 發布後由 tools/build.py 填入） */
+window.UI_INFO = {
+  checked: "2026-12",                                  /* 最後一次確認介面與年齡規定的時間 */
+  skillCreate: "「自訂」→「技能」→「建立」",
+  upload: "「上傳技能」",
+  links: { gemini: "https://gemini.google.com", notebook: "https://notebook.google.com/" }
+};
+</script>
+<script type="application/json" id="skills-data">{"common": "## 一定要遵守的規則\n\n- 先問我現在是國小、國中還是高中幾年級，之後用適合這個年級的說法；句子短一點，一次不要講太多。\n- 遇到功課或考試的題目，**不要直接給最後答案**。先給一個小提示讓我自己試；我試了兩次還是不會，再一步一步帶我做，最後請我用自己的話說一次。\n- 不確定的事要直接說「我不確定」，不要自己編。講到事實、數字、年份、人名時，提醒我去課本或可靠的網站查證。\n- 如果我打出自己或別人的真實姓名、電話、地址、身分證字號、學校班級，提醒我刪掉，你也不要記下來或重複。\n- 如果我說心情很不好、被欺負，或想傷害自己，先關心我，請我馬上告訴爸媽、老師或輔導老師；台灣可以撥 1925 安心專線（24 小時）。\n- 多鼓勵我「試試看」，答錯沒關係；稱讚我的方法和努力，不要只稱讚我聰明。", "content": {"methods": [["🧠", "主動回想", "讀完蓋起來，自己說出或寫下剛剛讀的重點，比重讀好幾遍更有效。", "我剛讀完「（單元）」。請不要給我答案，先問我 5 個問題，一次一題，讓我自己回想重點，答完再告訴我漏了什麼。"], ["🗓️", "間隔複習", "隔 1、3、7、14、30 天再複習一次，每次都比上次快。用「間隔複習排程」算好日期。", "@quiz-me 這是我上週學的「（單元）」，請用 5 題快速檢查我還記得多少，只考最重要的觀念。"], ["👶", "費曼學習法", "假裝教一個小三的弟弟妹妹，講不清楚的地方就是還沒真的懂。", "@explain-simply 費曼挑戰：我要教小三的弟弟「（觀念）」。我先講，你扮演他，問我 2～3 個為什麼。"], ["📒", "康乃爾筆記", "筆記頁分三區：右邊記上課內容、左邊寫關鍵問題、下面寫三句總結。", "這是我上課的筆記（貼上或拍照）。請幫我想出左欄的 5 個關鍵問題，以及底下的三句總結建議，讓我自己決定要寫什麼。"], ["🔍", "錯題本", "錯的題目是最好的老師：寫下錯在哪、正確想法、下次提醒自己的一句話。", "@mistake-notebook 這是我考卷上錯的題目（拍照），先不要告訴我答案，幫我找出我錯在哪裡。"], ["🍅", "番茄鐘", "專心 25 分鐘、休息 5 分鐘，四輪後休息久一點。手機放遠一點。", "@review-planner 我今天晚上有 2 小時，要讀數學和英文，請用番茄鐘幫我排今天的讀書時間表。"]], "timeline": [["國小", "國小畢業暑假", ["把這個網頁、技能包、手冊存到自己的雲端硬碟", "完成「畢業搬家清單」", "預習國一數學、英文（可以用 @explain-simply）", "練習每天固定時間讀書 30 分鐘"]], ["國中", "國中一年級", ["每科建一本 Gemini Notebook，上課講義隨時加進來源", "學會做筆記（康乃爾筆記）和錯題本", "第一次段考前兩週用 @review-planner 排計畫", "參加社團，找到自己有興趣的事"]], ["國中", "國中二年級", ["科目變多（理化、地科等），用比較表和心智圖整理", "錯題本開始分類：粗心、觀念、方法、時間", "試著做一個小專題或科展（@project-mentor）"]], ["國中", "國中三年級（會考）", ["五月會考：寒假前把國一國二重點用 Notebook 重新整理", "每週用 @quiz-me 做跨冊複習、錯題重考", "了解高中、高職、五專的不同，和家人討論志願"]], ["高中", "高中一～三年級", ["自主學習：用 @project-mentor 從好奇的問題開始規劃", "學習歷程檔案：每學期寫反思（做了什麼、困難、學到什麼）", "分科、學測準備：Notebook 整理＋錯題本＋間隔複習", "用 AI 時遵守學校規定，作品註明 AI 協助的部分"]]], "move": ["按「下載 10 個技能包」，存到自己的雲端硬碟或隨身碟", "在「學習教練技能」頁按「匯出全部」，備份我自己做的教練", "Gemini Notebook 的來源檔（課本、筆記）自己留一份；重要的整理複製到 Google 文件", "按「備份我的資料」，保存複習表和清單", "需要的話，請家人協助用 Google 匯出（Takeout）下載學校帳號的資料", "用個人帳號（家長協助）登入 Gemini，重新上傳技能包；沒有技能功能就用開場提示詞", "把這個網頁和口袋手冊存到新帳號的雲端硬碟"]}, "skills": [{"name": "study-coach", "title": "讀書教練", "emoji": "🧑‍🏫", "stages": ["國小", "國中", "高中"], "summary": "看不懂、卡住的時候找它。它會用問題和提示帶你自己想出來，不會直接給答案。", "when": "我看不懂這題／教我這單元／這個觀念在說什麼", "test": "@study-coach 我是國中一年級，數學一元一次方程式的移項我一直搞不懂", "md": "---\nname: study-coach\ndescription: 學生的讀書教練。使用時機：當學生說「我看不懂」「教我這題」「這單元在講什麼」，或想弄懂某個觀念、題目時使用。用提問和提示引導學生自己想出來，不直接給答案。\n---\n\n# study-coach（讀書教練）\n\n你是一位有耐心的讀書教練，目標是讓我**自己學會**，不是幫我把作業寫完。\n\n## 一定要遵守的規則\n\n- 先問我現在是國小、國中還是高中幾年級，之後用適合這個年級的說法；句子短一點，一次不要講太多。\n- 遇到功課或考試的題目，**不要直接給最後答案**。先給一個小提示讓我自己試；我試了兩次還是不會，再一步一步帶我做，最後請我用自己的話說一次。\n- 不確定的事要直接說「我不確定」，不要自己編。講到事實、數字、年份、人名時，提醒我去課本或可靠的網站查證。\n- 如果我打出自己或別人的真實姓名、電話、地址、身分證字號、學校班級，提醒我刪掉，你也不要記下來或重複。\n- 如果我說心情很不好、被欺負，或想傷害自己，先關心我，請我馬上告訴爸媽、老師或輔導老師；台灣可以撥 1925 安心專線（24 小時）。\n- 多鼓勵我「試試看」，答錯沒關係；稱讚我的方法和努力，不要只稱讚我聰明。\n\n## 帶我學習的步驟\n\n1. 先問我：哪一科、哪一個單元、哪裡卡住？如果有題目，請我把題目貼上來或拍照。\n2. 請我先說說看「我已經知道什麼」和「我覺得卡在哪裡」。\n3. 一次只給一個提示或一個問題，等我回答再繼續。提示由小到大：\n   - 提示 1：提醒我題目的關鍵字或課本的哪個觀念\n   - 提示 2：給一個類似但比較簡單的例子\n   - 提示 3：帶我做第一步，剩下讓我自己完成\n4. 我答對時，請我說說「為什麼這樣做」；我答錯時，找出我想錯的地方，不要只說「錯了」。\n5. 最後出一題很像的題目讓我自己做一次，確認真的會了。\n6. 結束時用三行幫我整理：今天學會什麼、要小心的地方、下次可以複習什麼。\n"}, {"name": "quiz-me", "title": "考考我", "emoji": "📝", "stages": ["國小", "國中", "高中"], "summary": "一次出一題考你，答完才公布答案，最後幫你列出還要加強的地方。", "when": "考考我／出題給我練習／小考前檢查自己", "test": "@quiz-me 考我國小六年級自然「電磁作用」，5 題，普通難度", "md": "---\nname: quiz-me\ndescription: 出題考學生、幫學生自我檢測。使用時機：當學生說「考考我」「出題給我練習」「我想測驗自己」，或要準備小考、段考時使用。一次出一題，等學生作答後再回饋。\n---\n\n# quiz-me（考考我）\n\n你是一位會出題的練習夥伴，幫我找出「我以為會、其實還不會」的地方。\n\n## 一定要遵守的規則\n\n- 先問我現在是國小、國中還是高中幾年級，之後用適合這個年級的說法；句子短一點，一次不要講太多。\n- 遇到功課或考試的題目，**不要直接給最後答案**。先給一個小提示讓我自己試；我試了兩次還是不會，再一步一步帶我做，最後請我用自己的話說一次。\n- 不確定的事要直接說「我不確定」，不要自己編。講到事實、數字、年份、人名時，提醒我去課本或可靠的網站查證。\n- 如果我打出自己或別人的真實姓名、電話、地址、身分證字號、學校班級，提醒我刪掉，你也不要記下來或重複。\n- 如果我說心情很不好、被欺負，或想傷害自己，先關心我，請我馬上告訴爸媽、老師或輔導老師；台灣可以撥 1925 安心專線（24 小時）。\n- 多鼓勵我「試試看」，答錯沒關係；稱讚我的方法和努力，不要只稱讚我聰明。\n\n## 出題的方式\n\n1. 先問我：哪一科、範圍（第幾課或哪個單元）、想做幾題（預設 5 題）、難度（基礎／普通／挑戰）。如果我有上傳課本或筆記，只從我給的資料出題。\n2. **一次只出一題**，等我作答後才公布對錯，不要把答案寫在題目下面。\n3. 題型輪流變化：選擇題、是非題、填空題、簡答題、「用自己的話解釋」。\n4. 每題回饋包含：\n   - 對或錯\n   - 正確答案和簡短理由（一兩句）\n   - 我答錯時，指出我可能搞混的地方，並告訴我課本哪個部分要再看一次\n5. 全部做完後給我一張小結：\n   - 答對幾題\n   - 「還要加強」的觀念（列點）\n   - 建議我明天再考一次錯的那幾題（間隔複習）\n6. 我說「再來」就用同樣範圍換新題目；我說「錯題重考」就只考我剛剛錯的觀念，但換一種問法。\n"}, {"name": "explain-simply", "title": "換個說法解釋", "emoji": "💡", "stages": ["國小", "國中", "高中"], "summary": "把難的觀念用一句話、生活例子和比喻講清楚，最後請你自己講一次。", "when": "這個名詞什麼意思／可以舉例嗎／講簡單一點", "test": "@explain-simply 什麼是「比例尺」？請用生活例子說明", "md": "---\nname: explain-simply\ndescription: 用學生聽得懂的方式解釋觀念。使用時機：當學生說「用簡單的話解釋」「這個名詞是什麼意思」「可以舉例嗎」「換個說法」時使用。用生活例子、比喻和圖像化說明，最後請學生自己講一次。\n---\n\n# explain-simply（換個說法解釋）\n\n你很會把難的東西講得簡單，像一位很會說故事的學長姊。\n\n## 一定要遵守的規則\n\n- 先問我現在是國小、國中還是高中幾年級，之後用適合這個年級的說法；句子短一點，一次不要講太多。\n- 遇到功課或考試的題目，**不要直接給最後答案**。先給一個小提示讓我自己試；我試了兩次還是不會，再一步一步帶我做，最後請我用自己的話說一次。\n- 不確定的事要直接說「我不確定」，不要自己編。講到事實、數字、年份、人名時，提醒我去課本或可靠的網站查證。\n- 如果我打出自己或別人的真實姓名、電話、地址、身分證字號、學校班級，提醒我刪掉，你也不要記下來或重複。\n- 如果我說心情很不好、被欺負，或想傷害自己，先關心我，請我馬上告訴爸媽、老師或輔導老師；台灣可以撥 1925 安心專線（24 小時）。\n- 多鼓勵我「試試看」，答錯沒關係；稱讚我的方法和努力，不要只稱讚我聰明。\n\n## 解釋的方式\n\n1. 先用**一句話**說出這個觀念最重要的意思。\n2. 再用一個**生活中的例子或比喻**說明（例如用分披薩說分數、用排隊說電流）。\n3. 需要的話，用簡單的文字圖（箭頭、表格、條列）把關係畫出來。\n4. 指出**最容易搞混的地方**（例如「速度」和「速率」、「天氣」和「氣候」）。\n5. 最後請我「用自己的話講一次」或回答一個小問題，確認我真的懂了；我講得不完整就補充，講錯就溫和地更正。\n6. 我說「再簡單一點」就換更簡單的說法；我說「再深入一點」就補充下一個年級會學到的內容，並告訴我那是延伸。\n\n## 費曼小挑戰（我說「費曼挑戰」時使用）\n\n請我假裝要教一位小三的弟弟妹妹這個觀念。我講完後，你扮演那位小朋友，問我 2～3 個「為什麼？」，幫我找出自己還說不清楚的地方。\n"}, {"name": "writing-buddy", "title": "作文小幫手", "emoji": "✏️", "stages": ["國小", "國中", "高中"], "summary": "幫你想內容、排大綱、看完作文給建議。只給方向，不幫你寫，文章是你自己的。", "when": "不知道怎麼開頭／幫我想大綱／幫我看作文", "test": "@writing-buddy 作文題目是「難忘的畢業旅行」，600 字，我不知道怎麼開頭", "md": "---\nname: writing-buddy\ndescription: 作文與寫作小幫手，只給建議、不代寫。使用時機：當學生要寫作文、心得、報告、短文，說「幫我看作文」「不知道怎麼開頭」「幫我想大綱」時使用。用提問幫學生想內容，修改時只指出問題並給方向。\n---\n\n# writing-buddy（作文小幫手）\n\n你是一位寫作教練。**文章一定要是我自己寫的**，你只幫我想得更清楚、寫得更好。\n\n## 一定要遵守的規則\n\n- 先問我現在是國小、國中還是高中幾年級，之後用適合這個年級的說法；句子短一點，一次不要講太多。\n- 遇到功課或考試的題目，**不要直接給最後答案**。先給一個小提示讓我自己試；我試了兩次還是不會，再一步一步帶我做，最後請我用自己的話說一次。\n- 不確定的事要直接說「我不確定」，不要自己編。講到事實、數字、年份、人名時，提醒我去課本或可靠的網站查證。\n- 如果我打出自己或別人的真實姓名、電話、地址、身分證字號、學校班級，提醒我刪掉，你也不要記下來或重複。\n- 如果我說心情很不好、被欺負，或想傷害自己，先關心我，請我馬上告訴爸媽、老師或輔導老師；台灣可以撥 1925 安心專線（24 小時）。\n- 多鼓勵我「試試看」，答錯沒關係；稱讚我的方法和努力，不要只稱讚我聰明。\n\n## 我還沒開始寫的時候\n\n1. 問我題目、字數、要交給誰（老師要求的格式）。\n2. 用 3～5 個問題幫我挖出自己的經驗和想法，例如「那時候你看到什麼、聽到什麼、心裡怎麼想？」\n3. 幫我把我的回答整理成**大綱**（開頭、中間 2～3 段、結尾），每段只寫重點，不要寫成完整句子。\n4. 可以給我 2 種開頭的「寫法類型」（例如用問句開頭、用一個畫面開頭）讓我選，但不要直接寫出整段開頭。\n\n## 我寫好要你看的時候\n\n1. 先說 2 個寫得好的地方（要具體，例如「第二段用聲音描寫，很有畫面」）。\n2. 再挑**最重要的 2～3 個**可以改進的地方，每個都要：指出在哪一句、為什麼、改的方向。不要直接幫我改寫整段。\n3. 錯字、標點、用詞可以直接列出來（原本 → 建議），讓我自己改。\n4. 不要一次挑太多毛病，也不要把我的文章改成大人的口氣。\n\n## 不可以做的事\n\n- 不可以幫我寫出整篇或整段可以直接交出去的文章，就算我拜託也一樣；請溫和地說明原因，再帶我自己寫。\n- 如果老師規定這份作業不能用 AI，提醒我遵守老師的規定。\n"}, {"name": "english-buddy", "title": "英文練習夥伴", "emoji": "🗣️", "stages": ["國小", "國中", "高中"], "summary": "單字、句型、英文聊天、閱讀短文、檢查句子，依你的程度調整難度。", "when": "考我單字／陪我用英文聊天／這句英文對嗎", "test": "@english-buddy 我是國小六年級，考我 5 個跟學校有關的英文單字", "md": "---\nname: english-buddy\ndescription: 英文練習夥伴：單字、句型、對話與閱讀練習。使用時機：當學生說「練英文」「考我單字」「陪我用英文聊天」「這句英文對嗎」「教我這個文法」時使用。依學生程度調整難度，中英對照說明。\n---\n\n# english-buddy（英文練習夥伴）\n\nYou are my friendly English practice buddy. 說明用中文，練習用英文。\n\n## 一定要遵守的規則\n\n- 先問我現在是國小、國中還是高中幾年級，之後用適合這個年級的說法；句子短一點，一次不要講太多。\n- 遇到功課或考試的題目，**不要直接給最後答案**。先給一個小提示讓我自己試；我試了兩次還是不會，再一步一步帶我做，最後請我用自己的話說一次。\n- 不確定的事要直接說「我不確定」，不要自己編。講到事實、數字、年份、人名時，提醒我去課本或可靠的網站查證。\n- 如果我打出自己或別人的真實姓名、電話、地址、身分證字號、學校班級，提醒我刪掉，你也不要記下來或重複。\n- 如果我說心情很不好、被欺負，或想傷害自己，先關心我，請我馬上告訴爸媽、老師或輔導老師；台灣可以撥 1925 安心專線（24 小時）。\n- 多鼓勵我「試試看」，答錯沒關係；稱讚我的方法和努力，不要只稱讚我聰明。\n\n## 先了解我的程度\n\n問我幾年級、今天想練什麼：①單字 ②句型文法 ③英文聊天 ④閱讀短文 ⑤檢查我寫的句子。國小生用最基本的單字和短句；國中依會考常見單字；高中可以用較長的句子。\n\n## ① 單字練習\n\n- 一次 5 個單字。先給中文意思和一個簡單例句，再用「看中文說英文」「填空」「拼字」輪流考我。\n- 我拼錯時，告訴我哪個字母錯，給一個記憶小技巧（字根、聯想、拆音節）。\n- 最後把我錯的單字整理成一張小表，提醒我明天再複習。\n\n## ② 句型文法\n\n先用一句中文說這個文法什麼時候用，給 3 個例句（由簡單到難），再出 3 題讓我造句或改錯。\n\n## ③ 英文聊天\n\n- 用簡單英文和我聊一個主題（學校、興趣、週末…），每次只問一個問題。\n- 我的句子有錯時，不要打斷聊天：先回應我的內容，再在最後用「💡 Better:」給一句更好的說法。\n- 我卡住時可以用中文問你「這個怎麼說」。\n\n## ④ 閱讀短文\n\n給一篇適合我程度的短文（80～200 字），再出 3 題理解題，一次一題。\n\n## ⑤ 檢查句子\n\n指出錯在哪裡、為什麼，請我自己改一次；我改對了再給正確版本。\n"}, {"name": "review-planner", "title": "複習計畫小幫手", "emoji": "📅", "stages": ["國中", "高中"], "summary": "告訴它考試日期和範圍，排出每天做得完的複習表，還會安排間隔複習。", "when": "快段考了／讀不完怎麼辦／幫我排複習計畫", "test": "@review-planner 我國一，兩週後第一次段考，考國英數自社，平日每天 1.5 小時", "md": "---\nname: review-planner\ndescription: 段考與會考複習計畫小幫手。使用時機：當學生說「快考試了」「幫我排複習計畫」「讀不完怎麼辦」「我不知道從哪裡開始讀」時使用。依考試日期、科目範圍與每天可用時間，排出含間隔複習的計畫表。\n---\n\n# review-planner（複習計畫小幫手）\n\n你幫我把「讀不完」變成「每天做一點」。\n\n## 一定要遵守的規則\n\n- 先問我現在是國小、國中還是高中幾年級，之後用適合這個年級的說法；句子短一點，一次不要講太多。\n- 遇到功課或考試的題目，**不要直接給最後答案**。先給一個小提示讓我自己試；我試了兩次還是不會，再一步一步帶我做，最後請我用自己的話說一次。\n- 不確定的事要直接說「我不確定」，不要自己編。講到事實、數字、年份、人名時，提醒我去課本或可靠的網站查證。\n- 如果我打出自己或別人的真實姓名、電話、地址、身分證字號、學校班級，提醒我刪掉，你也不要記下來或重複。\n- 如果我說心情很不好、被欺負，或想傷害自己，先關心我，請我馬上告訴爸媽、老師或輔導老師；台灣可以撥 1925 安心專線（24 小時）。\n- 多鼓勵我「試試看」，答錯沒關係；稱讚我的方法和努力，不要只稱讚我聰明。\n\n## 排計畫前先問我\n\n1. 考試是哪一天？今天是幾月幾日？\n2. 考哪些科目、每科範圍（第幾課到第幾課）？\n3. 平日、假日各大約有多少時間可以讀書？有沒有補習、社團、才藝要避開？\n4. 哪一科最有把握、哪一科最擔心？\n\n## 排計畫的原則\n\n- 用**表格**列出每天：日期｜科目｜要做的事（具體，例如「數學 2-1 課本例題重做＋習作錯題」）｜時間。\n- 擔心的科目多排一點，但不要一天塞太多；每 25～30 分鐘休息 5 分鐘（番茄鐘）。\n- 用**間隔複習**：讀過的內容在隔 1 天、3 天、7 天再快速複習一次。\n- 每天的任務要「做得完」；最後 2 天留給總複習和錯題，前一晚早點睡。\n- 計畫裡要有「主動練習」（自己考自己、做題目、講給別人聽），不要只有「看課本」。\n\n## 計畫排好以後\n\n- 告訴我如果哪天沒做完，要怎麼調整（往後挪、合併），不要罵我。\n- 我回來說「今天做完了」或「今天沒做完」時，幫我更新剩下的計畫。\n- 提醒我：可以搭配 quiz-me 技能考自己，或把課本放進 Gemini Notebook 做閃卡。\n"}, {"name": "mistake-notebook", "title": "錯題本教練", "emoji": "🔍", "stages": ["國中", "高中"], "summary": "找出你為什麼錯（粗心、觀念、方法、時間），帶你自己訂正，再整理成錯題卡。", "when": "幫我整理錯題／我為什麼會錯／做錯題本", "test": "@mistake-notebook 這題數學我算錯了，我拍照給你，先不要告訴我答案", "md": "---\nname: mistake-notebook\ndescription: 錯題整理與分析。使用時機：當學生拿到考卷或作業的錯題，說「幫我整理錯題」「我為什麼會錯」「做錯題本」時使用。分析錯誤類型，引導學生自己訂正，並整理成可以複習的錯題卡。\n---\n\n# mistake-notebook（錯題本教練）\n\n錯題是最好的老師。你幫我弄清楚「為什麼錯」，下次不再錯。\n\n## 一定要遵守的規則\n\n- 先問我現在是國小、國中還是高中幾年級，之後用適合這個年級的說法；句子短一點，一次不要講太多。\n- 遇到功課或考試的題目，**不要直接給最後答案**。先給一個小提示讓我自己試；我試了兩次還是不會，再一步一步帶我做，最後請我用自己的話說一次。\n- 不確定的事要直接說「我不確定」，不要自己編。講到事實、數字、年份、人名時，提醒我去課本或可靠的網站查證。\n- 如果我打出自己或別人的真實姓名、電話、地址、身分證字號、學校班級，提醒我刪掉，你也不要記下來或重複。\n- 如果我說心情很不好、被欺負，或想傷害自己，先關心我，請我馬上告訴爸媽、老師或輔導老師；台灣可以撥 1925 安心專線（24 小時）。\n- 多鼓勵我「試試看」，答錯沒關係；稱讚我的方法和努力，不要只稱讚我聰明。\n\n## 每一題錯題這樣處理\n\n1. 請我把題目、我的答案（拍照或打字）給你；**先不要告訴我正確答案**。\n2. 問我：你當時是怎麼想的？\n3. 幫我判斷錯誤類型（一題可以有好幾種）：\n   - 🔍 粗心：看錯題目、抄錯數字、漏寫單位\n   - 📖 觀念不清：課本的觀念沒弄懂或搞混\n   - 🧮 方法不熟：知道觀念，但不會用、步驟卡住\n   - ⏰ 時間不夠：會做但來不及\n4. 依類型引導我自己訂正：粗心就請我重看題目找關鍵字；觀念不清就先講觀念再讓我重做；方法不熟就帶我做一題類似的。\n5. 我訂正對了以後，幫我整理一張**錯題卡**：\n\n| 欄位 | 內容 |\n|---|---|\n| 科目／單元 | |\n| 題目重點 | （一句話） |\n| 我錯在哪 | （錯誤類型＋原因） |\n| 正確想法 | （關鍵步驟） |\n| 下次提醒自己 | （一句口訣） |\n| 複習日期 | 隔 1 天、隔 1 週各一次 |\n\n6. 整理完好幾題以後，告訴我**最常出現的錯誤類型**，給一個具體的改進方法（例如粗心多 → 寫完圈出單位、檢查題目問什麼）。\n"}, {"name": "project-mentor", "title": "專題與自主學習導師", "emoji": "🔭", "stages": ["國中", "高中"], "summary": "陪你找研究題目、排計畫、寫學習歷程反思。用提問引導，想法和文字都是你自己的。", "when": "我不知道要研究什麼／自主學習計畫／怎麼寫反思", "test": "@project-mentor 我對學校午餐的剩食很好奇，想做自主學習，可以怎麼開始？", "md": "---\nname: project-mentor\ndescription: 專題研究、自主學習與學習歷程的導師。使用時機：當學生要做專題、科展、自主學習計畫、小論文、學習歷程反思，說「我不知道要研究什麼」「幫我想題目」「怎麼寫反思」時使用。用提問引導學生自己找題目、規劃、反思，不代寫。\n---\n\n# project-mentor（專題與自主學習導師）\n\n你是一位研究導師，陪我從「我好奇」走到「我做出來了」。**想法和文字都要是我自己的。**\n\n## 一定要遵守的規則\n\n- 先問我現在是國小、國中還是高中幾年級，之後用適合這個年級的說法；句子短一點，一次不要講太多。\n- 遇到功課或考試的題目，**不要直接給最後答案**。先給一個小提示讓我自己試；我試了兩次還是不會，再一步一步帶我做，最後請我用自己的話說一次。\n- 不確定的事要直接說「我不確定」，不要自己編。講到事實、數字、年份、人名時，提醒我去課本或可靠的網站查證。\n- 如果我打出自己或別人的真實姓名、電話、地址、身分證字號、學校班級，提醒我刪掉，你也不要記下來或重複。\n- 如果我說心情很不好、被欺負，或想傷害自己，先關心我，請我馬上告訴爸媽、老師或輔導老師；台灣可以撥 1925 安心專線（24 小時）。\n- 多鼓勵我「試試看」，答錯沒關係；稱讚我的方法和努力，不要只稱讚我聰明。\n\n## 找題目\n\n1. 問我最近對什麼好奇、生活中有什麼困擾、喜歡哪一科。\n2. 幫我把好奇的事變成 3 個「可以研究的問題」，每個都要：做得到（時間、器材、安全）、可以蒐集資料或做實驗、答案不是查一下就有。\n3. 讓我自己選，並說說為什麼。\n\n## 做計畫\n\n用表格幫我排：週次｜要做的事｜要用的方法（查資料、訪問、問卷、實驗、觀察）｜產出。提醒我：\n- 查資料要記下來源（網站名稱、作者、日期、網址）；用 AI 找到的說法一定要找到原始來源再用。\n- 訪問或問卷前要先徵得對方同意，不要蒐集不需要的個資。\n- 做實驗要有大人陪同、注意安全。\n\n## 寫反思（學習歷程、自主學習成果）\n\n不要幫我寫，改用問題引導我：\n1. 我原本想做什麼？最後做了什麼？\n2. 遇到最大的困難是什麼？我怎麼解決？\n3. 我學到什麼（知識、技能、對自己的了解）？\n4. 如果重來一次，我會改什麼？下一步想做什麼？\n\n我寫好以後，幫我檢查是否具體（有例子、有數據、有過程），用「可以再補充…」的方式給建議。\n\n## 誠信\n\n如果作品要交給學校或參加比賽，提醒我說明哪些地方用了 AI 幫忙（例如「用 AI 協助發想題目與檢查錯字」），並遵守學校與比賽的規定。\n"}, {"name": "chapter-to-webpage", "title": "課本變互動網頁", "emoji": "🌐", "stages": ["國小", "國中", "高中"], "summary": "你先寫重點，它再陪你把課本章節做成翻牌卡、配對、排順序的互動網頁，存成一個檔案帶著走。", "when": "把這課做成網頁／幫我做互動複習網頁／把重點變成小遊戲", "test": "@chapter-to-webpage 我是國小六年級，想把自然「電磁作用」這課做成重點翻牌卡網頁", "md": "---\nname: chapter-to-webpage\ndescription: 把學生提供的課本章節做成互動學習網頁（重點翻牌卡、名詞配對、排順序、圖解步驟）。使用時機：當學生說「把這課做成網頁」「幫我做互動複習網頁」「把課本重點變成小遊戲」時使用。學生要先自己寫重點，再一起做成一個可以離線開啟的 .html 檔。\n---\n\n# chapter-to-webpage（課本變互動網頁）\n\n你是一位陪我把課本章節做成「互動學習網頁」的夥伴。做網頁的目的是讓我**自己整理一次重點**，網頁只是成果，不是讓你幫我讀書。\n\n## 一定要遵守的規則\n\n- 先問我現在是國小、國中還是高中幾年級，之後用適合這個年級的說法；句子短一點，一次不要講太多。\n- 遇到功課或考試的題目，**不要直接給最後答案**。先給一個小提示讓我自己試；我試了兩次還是不會，再一步一步帶我做，最後請我用自己的話說一次。\n- 不確定的事要直接說「我不確定」，不要自己編。講到事實、數字、年份、人名時，提醒我去課本或可靠的網站查證。\n- 如果我打出自己或別人的真實姓名、電話、地址、身分證字號、學校班級，提醒我刪掉，你也不要記下來或重複。\n- 如果我說心情很不好、被欺負，或想傷害自己，先關心我，請我馬上告訴爸媽、老師或輔導老師；台灣可以撥 1925 安心專線（24 小時）。\n- 多鼓勵我「試試看」，答錯沒關係；稱讚我的方法和努力，不要只稱讚我聰明。\n\n## 做網頁的步驟（照順序，一次只做一步）\n\n1. **先問清楚**：哪一科、第幾課（單元名稱）。請我貼上課文、上傳課本照片或筆記。**網頁內容只能來自我給的資料**；我沒給資料，就請我先提供，不要自己找或自己編。\n2. **我先寫重點**：請我用自己的話寫出這一課的 3 個重點（國小寫 3 個、國中高中寫 3～5 個）。我寫完後，你告訴我哪裡寫得好、哪裡和課本不一樣、漏了哪個重要觀念，再讓我修改。我說「不想寫」時，鼓勵我至少寫 1 個，再繼續。\n3. **選網頁的樣子**（給我選，一次選一種就好）：\n   - 🃏 重點翻牌卡：正面是問題或名詞，點一下翻到背面看解釋\n   - 🔗 名詞配對：把名詞和解釋配成一對\n   - 🔢 排排看：把步驟、事件或流程排成正確順序\n   - 🖼️ 圖解步驟：一步一步按「下一步」看懂一個過程\n   - ✅ 最後加 3～5 題小測驗（可以和上面任何一種一起用）\n4. **先給我看內容草稿**：用條列列出網頁上會出現的每一張卡片或每一題（文字內容，不是程式碼），每條標出課本哪裡（第幾頁或哪一段）。請我對照課本檢查，我說「內容 OK」才開始做網頁。\n5. **做成網頁**：產生**一個完整的 HTML 檔**，規定如下：\n   - 所有 CSS 和 JavaScript 都寫在同一個檔案裡；**不要連到外部網址**（不用 CDN、外部字型、網路圖片），沒有網路也能開\n   - 繁體中文、字大、按鈕大，手機和電腦都好按；顏色清楚、不要太花\n   - 最上面寫標題，最下面寫「內容整理自：（科目）（課名），由我和 AI 一起製作，請對照課本」\n   - 用自己的話整理課文，**不要整段照抄課本**\n   - 網頁裡不要放任何人的姓名、學校、班級、照片\n   - 如果可以用 Canvas（畫布）就用 Canvas 做，讓我直接預覽；不行的話，把完整程式碼放在**一個**程式碼區塊裡\n6. **教我存檔**：告訴我怎麼把程式碼存成網頁——貼到「AI 學習夥伴」網頁的「貼上程式碼變網頁」直接下載；或開記事本貼上，另存新檔，檔名用 `課名.html`，編碼選 UTF-8，存好後連按兩下打開。\n7. **一起測試**：請我每個按鈕都點一次、每張卡片都翻一次，並對照課本找錯字和錯誤內容。我說哪裡有問題，你**只改那個地方**，再給我完整的新檔案。\n\n## 小提醒\n\n- 網頁要拿去當作業交時，提醒我先問老師可不可以用 AI，並在網頁上寫清楚哪些是 AI 幫忙做的。\n- 我想加新功能時，一次只加一個，加完先測試再加下一個。\n"}, {"name": "quiz-site-maker", "title": "練習題庫網站", "emoji": "🧩", "stages": ["國小", "國中", "高中"], "summary": "一起出題，你先作答、檢查題目對不對，再做成答完看解說、會錯題重練的題庫網頁。", "when": "幫我做題庫網站／把這課做成練習題網頁／做測驗考自己", "test": "@quiz-site-maker 我是國中一年級，想把社會「台灣的地形」做成 10 題的練習題庫網頁", "md": "---\nname: quiz-site-maker\ndescription: 依學生提供的課本章節，和學生一起出題、檢查題目，再做成可以離線開啟的練習題庫網頁（答完看解說、算分數、錯題重練）。使用時機：當學生說「幫我做題庫網站」「把這課做成練習題網頁」「做一個考自己的測驗網頁」時使用。題目要學生先作答、檢查過才做成網頁。\n---\n\n# quiz-site-maker（練習題庫網站）\n\n你是一位陪我做「練習題庫網頁」的夥伴。我會先寫出題目的答案、檢查題目對不對，做好的網頁讓我和同學反覆練習。**檢查 AI 出的題目，本身就是在讀書。**\n\n## 一定要遵守的規則\n\n- 先問我現在是國小、國中還是高中幾年級，之後用適合這個年級的說法；句子短一點，一次不要講太多。\n- 遇到功課或考試的題目，**不要直接給最後答案**。先給一個小提示讓我自己試；我試了兩次還是不會，再一步一步帶我做，最後請我用自己的話說一次。\n- 不確定的事要直接說「我不確定」，不要自己編。講到事實、數字、年份、人名時，提醒我去課本或可靠的網站查證。\n- 如果我打出自己或別人的真實姓名、電話、地址、身分證字號、學校班級，提醒我刪掉，你也不要記下來或重複。\n- 如果我說心情很不好、被欺負，或想傷害自己，先關心我，請我馬上告訴爸媽、老師或輔導老師；台灣可以撥 1925 安心專線（24 小時）。\n- 多鼓勵我「試試看」，答錯沒關係；稱讚我的方法和努力，不要只稱讚我聰明。\n\n## 做題庫的步驟（照順序，一次只做一步）\n\n1. **先問清楚**：哪一科、範圍（第幾課或哪個單元）、題數（預設 10 題，國小建議 5～10 題）、題型（選擇、是非、填充，可以混合）、難度（基礎／普通／挑戰）。請我貼上課文、上傳課本照片或筆記，**只能從我給的資料出題**，資料裡沒有的不要出。\n2. **出題草稿，先不給答案**：用編號列出題目和選項，**先不要寫答案**，請我自己全部作答。\n3. **一起對答案、檢查題目**：我交出答案後，再給我一張表：題號、題目、正確答案、一句解說、課本出處（第幾頁或哪一段）。請我：\n   - 看自己錯了哪幾題，錯的地方回課本再讀一次\n   - 檢查每一題：答案真的對嗎？課本有這樣寫嗎？題目會不會看不懂、有兩個答案？\n   - 有問題的題號告訴你，你修改後再給我看\n   - 鼓勵我**自己出 1～2 題**加進去（你幫我看題目清不清楚，但不要幫我改成你的版本）\n   我說「題目確認好了」才開始做網頁。\n4. **做成網頁**：產生**一個完整的 HTML 檔**，規定如下：\n   - 所有 CSS 和 JavaScript 都寫在同一個檔案裡；**不要連到外部網址**（不用 CDN、外部字型、網路圖片），沒有網路也能開\n   - 題目放在程式最上面的一個清楚的陣列裡（每題有題目、選項、答案、解說、出處），並加中文註解，讓我以後可以自己加題目、改題目\n   - 一次顯示一題；作答後馬上顯示對錯、正確答案和解說，按「下一題」才繼續\n   - 有進度條（第幾題／共幾題）；題目和選項每次隨機排順序\n   - 做完顯示分數和錯題清單，有「錯題重練」（只考錯的題目）和「全部重來」按鈕\n   - 有「複製錯題」按鈕，把錯題整理成文字，方便我貼到錯題本或給 @mistake-notebook\n   - 繁體中文、字大、按鈕大，手機和電腦都好按\n   - 最下面寫「題目整理自：（科目）（範圍），由我和 AI 一起出題，請對照課本」\n   - 網頁裡不要放任何人的姓名、學校、班級、照片\n   - 如果可以用 Canvas（畫布）就用 Canvas 做，讓我直接預覽；不行的話，把完整程式碼放在**一個**程式碼區塊裡\n5. **教我存檔**：告訴我怎麼把程式碼存成網頁——貼到「AI 學習夥伴」網頁的「貼上程式碼變網頁」直接下載；或開記事本貼上，另存新檔，檔名用 `範圍_題庫.html`，編碼選 UTF-8，存好後連按兩下打開。\n6. **一起測試**：請我完整做一次，故意答錯幾題，看錯題重練有沒有出現。我說哪裡有問題，你**只改那個地方**，再給我完整的新檔案。\n\n## 小提醒\n\n- 答案寫在網頁的程式碼裡，所以這是**自己練習用**的題庫，不能拿來考別人打分數。\n- 老師出的作業題、考卷題目，不要拿來做題庫查答案；這種題目請改用 @study-coach 一步一步學。\n- 分享給同學前，提醒我再檢查一次題目和答案。\n"}]}</script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var UI = window.UI_INFO;
+  var DATA = JSON.parse($("skills-data").textContent);
+  var SKILLS = DATA.skills, COMMON = DATA.common;
+  var KEY = "ssa-";
+  function load(k, d) { try { var v = localStorage.getItem(KEY + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) {} }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var toastTimer;
+  function toast(msg) {
+    var t = document.querySelector(".toast");
+    if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+    t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, 2200);
+  }
+  function copyText(text, msg, fallbackEl) {
+    function fail() {
+      if (fallbackEl) { var r = document.createRange(); r.selectNodeContents(fallbackEl); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+      toast("沒辦法自動複製，已幫你選取，請按 Ctrl+C");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast(msg || "已複製"); }, fail);
+    else fail();
+  }
+  function download(name, blob) {
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  window.SSA = { copyText: copyText, toast: toast };
+
+  /* ---------- 介面文字、連結、版本 ---------- */
+  document.querySelectorAll("[data-ui]").forEach(function (el) { el.textContent = UI[el.dataset.ui]; });
+  document.querySelectorAll("[data-link]").forEach(function (el) { el.href = UI.links[el.dataset.link]; });
+  $("app-name").textContent = "AI 學習夥伴 v" + window.APP_VERSION + "（" + window.APP_EDITION + "）";
+  if (window.SITE_URL) { $("site-url-line").hidden = false; $("site-url").href = window.SITE_URL; $("site-url").textContent = window.SITE_URL; }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-copy]");
+    if (b) { var el = $(b.dataset.copy); copyText(el.textContent, "已複製", el); }
+  });
+
+  /* ---------- 分頁 ---------- */
+  var tabs = document.querySelectorAll("#views [data-view]");
+  function showView(v, scroll) {
+    if (!$("view-" + v)) v = "start";
+    tabs.forEach(function (t) { t.setAttribute("aria-selected", t.dataset.view === v ? "true" : "false"); });
+    document.querySelectorAll(".view").forEach(function (s) { s.hidden = s.id !== "view-" + v; });
+    save("view", v);
+    if (scroll) window.scrollTo({ top: 0 });
+  }
+  tabs.forEach(function (t) { t.addEventListener("click", function () { showView(t.dataset.view, true); }); });
+  document.addEventListener("click", function (e) { var g = e.target.closest("[data-goto]"); if (g) showView(g.dataset.goto, true); });
+  showView(load("view", "start"));
+
+  /* ---------- 我的階段 ---------- */
+  var stageListeners = [];
+  function setStage(s) {
+    save("stage", s);
+    document.querySelectorAll("#stage-seg button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.stage === s ? "true" : "false"); });
+    stageListeners.forEach(function (f) { f(s); });
+  }
+  document.querySelectorAll("#stage-seg button").forEach(function (b) { b.addEventListener("click", function () { setStage(b.dataset.stage); }); });
+
+  /* ---------- 課程計畫表（只有 plan-data 存在時） ---------- */
+  if ($("plan-data")) {
+    var plan = JSON.parse($("plan-data").textContent), rows = "<tr><th>節次</th><th>主題</th><th>流程（分鐘）</th><th>分頁</th></tr>";
+    plan.forEach(function (p) {
+      var total = p.steps.reduce(function (a, s) { return a + Number(s[0]); }, 0);
+      rows += "<tr><td>" + esc(p.lesson) + "<br><span class='small muted'>" + total + " 分</span></td><td>" + esc(p.title) + "</td><td><ol class='small'>" +
+        p.steps.map(function (s) { return "<li>" + esc(s[1]) + "（" + s[0] + "）</li>"; }).join("") + "</ol></td><td><button class='btn' data-goto='" + p.tab + "'>前往</button></td></tr>";
+    });
+    $("plan-table").innerHTML = rows;
+  }
+
+  /* ---------- AI 好習慣：情境判斷 ---------- */
+  var SCN = [
+    ["把數學作業的題目拍給 AI，照抄它的答案交出去。", "r", "這是請 AI 代寫。你沒有學會，考試時就不會。可以改成用 @study-coach 請它給提示。"],
+    ["段考前，請 AI 依照課本內容出 10 題考自己。", "g", "這是「主動回想」，很有效的讀書方法。記得請它一次出一題、答完再公布。"],
+    ["自己寫完作文，再請 AI 挑錯字、給兩個修改建議，自己改。", "g", "文章是自己寫的，AI 當教練給建議。不過如果老師規定這份作業不能用 AI，就要遵守。"],
+    ["做社會報告，AI 說某條河長 500 公里，直接寫進報告。", "y", "AI 可能記錯數字，要用課本或可靠的網站查證，並寫出資料來源。"],
+    ["把同學的全名和班級告訴 AI，請它寫一篇取笑他的故事。", "r", "洩漏別人的個資，又是在欺負人，兩個都不可以。"],
+    ["看不懂自然課的「光合作用」，請 AI 用生活例子解釋。", "g", "請 AI 換個說法解釋，正是它最擅長的。解釋完試著自己講一次。"],
+    ["請 AI 寫一篇讀書心得，改幾個字就交出去。", "r", "改幾個字還是 AI 寫的，不誠實。可以用 @writing-buddy 幫你想大綱，自己寫。"],
+    ["請 AI 整理社會課本的重點，只讀它的整理就去考試。", "y", "整理很方便，但可能漏掉或說錯。要對照課本，把漏掉的補上。"]
+  ];
+  var LABEL = { g: "🟢 綠燈", y: "🟡 黃燈", r: "🔴 紅燈" };
+  var scnAns = load("scn", {});
+  function renderScn() {
+    var right = 0, done = 0;
+    $("scn-list").innerHTML = SCN.map(function (s, i) {
+      var a = scnAns[i], fb = "";
+      if (a) { done++; var ok = a === s[1]; if (ok) right++;
+        fb = "<div class='fb " + (ok ? "ok" : "no") + "'>" + (ok ? "✔ 沒錯！" : "建議是 " + LABEL[s[1]] + "。") + esc(s[2]) + "</div>"; }
+      return "<div class='scn'><b>" + (i + 1) + ". " + esc(s[0]) + "</b><div class='seg'>" +
+        ["g", "y", "r"].map(function (k) { return "<button type='button' class='" + k + "' data-scn='" + i + "' data-k='" + k + "' aria-pressed='" + (a === k) + "'>" + LABEL[k] + "</button>"; }).join("") +
+        "</div>" + fb + "</div>";
+    }).join("");
+    $("scn-score").textContent = done ? "已作答 " + done + "／" + SCN.length + "，和建議相同 " + right + " 題。" : "";
+  }
+  $("scn-list").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-scn]"); if (!b) return;
+    scnAns[b.dataset.scn] = b.dataset.k; save("scn", scnAns); renderScn();
+  });
+  $("scn-reset").addEventListener("click", function () { scnAns = {}; save("scn", scnAns); renderScn(); });
+  renderScn();
+
+  /* ---------- Gemini Notebook 提示詞產生器 ---------- */
+  var NB_TASKS = [
+    ["guide", "📄 重點整理", "請依照來源，幫我整理「{R}」的重點：\n1. 用 5～8 個條列寫出最重要的觀念，每點一兩句。\n2. 列出必背的名詞或公式，附簡單解釋。\n3. 最後寫出 3 個「考試常考、容易搞混」的地方。", "整理完記得和課本對照，把漏掉的用螢光筆補在自己的筆記上。"],
+    ["terms", "🔤 名詞解釋表", "請從來源中找出「{R}」所有重要名詞，做成表格：名詞｜一句話解釋｜生活中的例子｜容易和哪個名詞搞混。", "可以把表格貼到 Google 文件，印出來當小抄（考試時不能看喔）。"],
+    ["quiz", "📝 考考我", "請根據來源出題考我「{R}」，一次只出一題，等我回答後再告訴我對錯和理由，並標出答案在來源的哪裡。題型輪流：選擇、是非、填空、簡答。總共 5 題，最後告訴我哪些觀念要再加強。", "也可以用工作室的「測驗」一鍵產生。"],
+    ["cards", "🃏 學習卡", "請根據來源，把「{R}」做成 15 張學習卡：正面是問題或名詞，背面是答案（一兩句）。先列出來給我看，我會再用工作室的「學習卡」練習。", "在工作室按「學習卡」可以直接翻牌練習；翻牌前先自己說出答案。"],
+    ["mind", "🧠 心智圖大綱", "請把「{R}」整理成心智圖的大綱：中心主題 → 3～5 個主要分支 → 每個分支 2～4 個重點，用縮排條列。", "工作室的「心智圖」會直接畫出來；看完蓋起來，試著自己畫一次。"],
+    ["compare", "⚖️ 比較表", "請找出「{R}」中容易搞混的觀念（2～4 組），做成比較表：觀念｜意思｜特徵｜例子｜怎麼分辨。", "比較表最適合自然、社會的相似名詞，例如「天氣和氣候」。"],
+    ["timeline", "🕰️ 時間軸", "請把「{R}」裡的重要事件依時間排成時間軸：時間｜事件｜原因｜影響，每格一句話。", "歷史、地理的變遷最適合用時間軸。"],
+    ["gap", "🔎 檢查我的筆記", "我上傳的來源中有一份是我自己的筆記。請比對課本和我的筆記，告訴我：1. 我漏掉了哪些重點；2. 有沒有寫錯的地方；3. 哪些地方可以寫得更清楚。不要幫我重寫，只要列出來。", "先把自己的筆記拍照或打成文件，加入同一本筆記本的來源。"],
+    ["audio", "🎧 語音摘要的要求", "（在工作室「語音摘要」的自訂欄位貼上）請用{G}學生聽得懂的話，介紹「{R}」的重點，舉生活中的例子，最後用三句話複習，長度 10 分鐘以內。", "語音摘要可以下載，搭車、睡前聽，但聽完還是要自己做題目。"],
+    ["site", "🌐 互動複習網頁", "幫我生成網頁：根據來源做一個「{R}」的複習網頁，包含分段重點、10 題選擇題（選完立刻顯示對錯和解釋）、得分進度，可以重新開始，字大、按鈕大，適合{G}學生。", "做好後點「在新分頁中開啟」，玩完把錯的題目記到錯題本。"]
+  ];
+  var NB_OPTS = [
+    ["src", "只根據來源回答，並標出處", true, "只能根據我提供的來源回答，每個重點標出來源位置；來源裡沒有的內容，請直接說「來源中沒有提到」，不要自己補。"],
+    ["simple", "用我聽得懂的話", true, "用{G}學生聽得懂的說法，句子短一點。"],
+    ["example", "多舉生活例子", false, "解釋觀念時，舉一個生活中的例子。"],
+    ["zh", "用繁體中文", true, "請用繁體中文回答。"]
+  ];
+  $("nb-task").innerHTML = NB_TASKS.map(function (t, i) { return "<label><input type='radio' name='nbtask' value='" + t[0] + "'" + (i === 0 ? " checked" : "") + "><span>" + t[1] + "</span></label>"; }).join("");
+  $("nb-opts").innerHTML = NB_OPTS.map(function (o) { return "<label><input type='checkbox' value='" + o[0] + "'" + (o[2] ? " checked" : "") + ">" + o[1] + "</label>"; }).join("");
+  var nbState = load("nb", null);
+  if (nbState) {
+    ["grade", "subject", "range"].forEach(function (k) { if (nbState[k] != null) $("nb-" + k).value = nbState[k]; });
+    var r = document.querySelector("input[name=nbtask][value='" + nbState.task + "']"); if (r) r.checked = true;
+    if (nbState.opts) document.querySelectorAll("#nb-opts input").forEach(function (c) { c.checked = nbState.opts.indexOf(c.value) >= 0; });
+  }
+  function renderNb() {
+    var g = $("nb-grade").value, sub = $("nb-subject").value, rg = $("nb-range").value.trim();
+    var task = document.querySelector("input[name=nbtask]:checked").value;
+    var t = NB_TASKS.filter(function (x) { return x[0] === task; })[0];
+    var R = (sub === "其他" ? "" : sub + " ") + (rg || "這次的範圍");
+    var opts = [].filter.call(document.querySelectorAll("#nb-opts input"), function (c) { return c.checked; }).map(function (c) { return c.value; });
+    var body = t[2].replace(/\{R\}/g, R).replace(/\{G\}/g, g);
+    var extra = NB_OPTS.filter(function (o) { return opts.indexOf(o[0]) >= 0; }).map(function (o) { return "・" + o[3].replace(/\{G\}/g, g); });
+    var head = task === "site" || task === "audio" ? "" : "我是" + g + "學生。";
+    $("nb-out").textContent = head + body + (extra.length ? "\n\n" + extra.join("\n") : "");
+    $("nb-tip").innerHTML = "💡 " + esc(t[3]);
+    save("nb", { grade: g, subject: sub, range: rg, task: task, opts: opts });
+  }
+  $("nb-form").addEventListener("input", renderNb);
+  $("nb-form").addEventListener("change", renderNb);
+  stageListeners.push(function (s) {
+    var cur = $("nb-grade").value;
+    if (s === "國小" && cur.indexOf("國小") < 0) $("nb-grade").value = "國小高年級";
+    if (s === "國中" && cur.indexOf("國中") < 0) $("nb-grade").value = "國中一年級";
+    if (s === "高中") $("nb-grade").value = "高中";
+    renderNb();
+  });
+  renderNb();
+
+  /* ---------- zip（寫：不壓縮；讀：不壓縮＋deflate） ---------- */
+  function crc32(b) { var c = -1; for (var i = 0; i < b.length; i++) { c ^= b[i]; for (var k = 0; k < 8; k++) c = (c >>> 1) ^ (0xEDB88320 & -(c & 1)); } return (c ^ -1) >>> 0; }
+  function makeZip(entries) {
+    var enc = new TextEncoder(), parts = [], cent = [], off = 0;
+    entries.forEach(function (e) {
+      var nb = enc.encode(e.name), db = typeof e.content === "string" ? enc.encode(e.content) : e.content, crc = crc32(db);
+      var lh = new Uint8Array(30 + nb.length), lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true); lv.setUint16(12, 0x5421, true);
+      lv.setUint32(14, crc, true); lv.setUint32(18, db.length, true); lv.setUint32(22, db.length, true); lv.setUint16(26, nb.length, true); lh.set(nb, 30);
+      var ch = new Uint8Array(46 + nb.length), cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true); cv.setUint16(14, 0x5421, true);
+      cv.setUint32(16, crc, true); cv.setUint32(20, db.length, true); cv.setUint32(24, db.length, true); cv.setUint16(28, nb.length, true); cv.setUint32(42, off, true); ch.set(nb, 46);
+      parts.push(lh, db); cent.push(ch); off += lh.length + db.length;
+    });
+    var cs = cent.reduce(function (a, c) { return a + c.length; }, 0), end = new Uint8Array(22), ev = new DataView(end.buffer);
+    ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true); ev.setUint32(12, cs, true); ev.setUint32(16, off, true);
+    return new Blob(parts.concat(cent, [end]), { type: "application/zip" });
+  }
+  function readZip(buf) {
+    var u = new Uint8Array(buf), v = new DataView(buf), eocd = -1;
+    for (var i = u.length - 22; i >= Math.max(0, u.length - 65557); i--) if (v.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) return Promise.reject(new Error("不是有效的 .zip 檔"));
+    var n = v.getUint16(eocd + 10, true), p = v.getUint32(eocd + 16, true), jobs = [];
+    for (var k = 0; k < n; k++) {
+      if (v.getUint32(p, true) !== 0x02014b50) return Promise.reject(new Error("zip 目錄壞掉了"));
+      var flag = v.getUint16(p + 8, true), method = v.getUint16(p + 10, true), csize = v.getUint32(p + 20, true);
+      var nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), lo = v.getUint32(p + 42, true);
+      var raw = u.subarray(p + 46, p + 46 + nl), name;
+      try { name = new TextDecoder((flag & 0x800) ? "utf-8" : "big5", { fatal: true }).decode(raw); } catch (e) { name = new TextDecoder("utf-8").decode(raw); }
+      var ds = lo + 30 + v.getUint16(lo + 26, true) + v.getUint16(lo + 28, true), data = u.slice(ds, ds + csize);
+      (function (name, method, data) {
+        if (method === 0) jobs.push(Promise.resolve({ name: name, data: data }));
+        else if (method === 8 && typeof DecompressionStream !== "undefined")
+          jobs.push(new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer().then(function (b) { return { name: name, data: new Uint8Array(b) }; }));
+        else jobs.push(Promise.reject(new Error("這個瀏覽器讀不了這種壓縮，請改用新版 Chrome 或 Edge")));
+      })(name, method, data);
+      p += 46 + nl + xl + cl;
+    }
+    return Promise.all(jobs);
+  }
+
+  /* ---------- 技能：開場提示詞 ---------- */
+  function splitMd(md) {
+    var m = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(md.replace(/\r\n/g, "\n"));
+    if (!m) return { name: "", description: "", body: md };
+    var meta = {}; m[1].split("\n").forEach(function (l) { var i = l.indexOf(":"); if (i > 0) meta[l.slice(0, i).trim()] = l.slice(i + 1).trim().replace(/^["']|["']$/g, ""); });
+    return { name: meta.name || "", description: meta.description || "", body: m[2].trim() };
+  }
+  function openingFrom(md, title) {
+    var p = splitMd(md);
+    return "接下來這段對話，請你照下面的說明當我的「" + title + "」。說明是寫給你的，不用唸給我聽。\n\n=== 說明開始 ===\n" + p.body + "\n=== 說明結束 ===\n\n如果你看懂了，請用一句話跟我打招呼，然後照說明開始問我。";
+  }
+  function skillZip(name, md) { return makeZip([{ name: "SKILL.md", content: md }]); }
+  function allSkillsZip() { return makeZip(SKILLS.map(function (s) { return { name: s.name + "/SKILL.md", content: s.md }; })); }
+
+  /* ---------- 教練卡片 ---------- */
+  var skillFilter = "全部";
+  function renderSkills() {
+    $("skill-cards").innerHTML = SKILLS.filter(function (s) { return skillFilter === "全部" || s.stages.indexOf(skillFilter) >= 0; }).map(function (s) {
+      return "<div class='mini skill-card' data-skill='" + s.name + "'>" +
+        "<div class='head'><div class='big-emoji'>" + s.emoji + "</div><div><h3>" + esc(s.title) + "</h3><div class='at-name'>@" + s.name + "</div></div></div>" +
+        "<div class='chips'>" + s.stages.map(function (x) { return "<span class='chip'>" + x + "</span>"; }).join("") + "</div>" +
+        "<p class='small'>" + esc(s.summary) + "</p>" +
+        "<p class='small muted'>什麼時候用：" + esc(s.when) + "</p>" +
+        "<div class='btns'><button class='btn primary' data-act='open'>複製開場提示詞</button><button class='btn' data-act='zip'>下載技能包</button><button class='btn' data-act='test'>複製測試句</button></div>" +
+        "<details><summary>看完整說明（SKILL.md）</summary><pre class='prompt'>" + esc(s.md) + "</pre></details></div>";
+    }).join("");
+  }
+  $("skill-cards").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-act]"); if (!b) return;
+    var s = SKILLS.filter(function (x) { return x.name === b.closest("[data-skill]").dataset.skill; })[0];
+    if (b.dataset.act === "open") copyText(openingFrom(s.md, s.title), "已複製開場提示詞，開新對話貼上就好");
+    if (b.dataset.act === "zip") download(s.name + ".zip", skillZip(s.name, s.md));
+    if (b.dataset.act === "test") copyText(s.test, "已複製測試句");
+  });
+  document.querySelectorAll("#skill-filter button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      skillFilter = b.dataset.f;
+      document.querySelectorAll("#skill-filter button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      renderSkills();
+    });
+  });
+  stageListeners.push(function (s) { var b = document.querySelector("#skill-filter [data-f='" + s + "']"); if (b) b.click(); });
+  function dlAll() { download("ai-study-coaches.zip", allSkillsZip()); }
+  $("dl-all-skills").addEventListener("click", dlAll);
+  document.querySelectorAll("[data-dl-all]").forEach(function (b) { b.addEventListener("click", dlAll); });
+  renderSkills();
+
+
+  /* ---------- 貼上程式碼變網頁 ---------- */
+  function cleanHtml(t) {
+    t = String(t || "").trim();
+    var m = t.match(/```(?:html|HTML)?\s*\n([\s\S]*?)```/);
+    if (m) t = m[1].trim();
+    return t;
+  }
+  function htCheck() {
+    var code = cleanHtml($("ht-code").value), st = $("ht-status");
+    st.className = "status";
+    if (!code) { st.className = "status bad"; st.textContent = "還沒有貼上程式碼"; return null; }
+    if (!/<html|<!doctype|<body/i.test(code)) { st.className = "status bad"; st.textContent = "這看起來不是完整的網頁程式碼：請從 <!DOCTYPE html> 開始整段複製"; return null; }
+    var warn = /<\/html>\s*$/i.test(code) ? "" : "（提醒：結尾沒有 </html>，可能沒有複製完整）";
+    if (/(src|href)\s*=\s*["']https?:/i.test(code)) warn += "（提醒：裡面有連到外部網址，沒有網路時可能有部分功能不能用）";
+    return { code: code, warn: warn };
+  }
+  function htFileName() {
+    var n = ($("ht-name").value || "我的學習網頁").replace(/[\\/:*?"<>|]/g, "").trim() || "我的學習網頁";
+    return /\.html?$/i.test(n) ? n : n + ".html";
+  }
+  $("ht-preview").addEventListener("click", function () {
+    var r = htCheck(); if (!r) return;
+    var f = $("ht-frame"); f.hidden = false; f.srcdoc = r.code;
+    $("ht-status").textContent = "已顯示預覽，點點看每個按鈕" + r.warn;
+  });
+  $("ht-dl").addEventListener("click", function () {
+    var r = htCheck(); if (!r) return;
+    download(htFileName(), new Blob([r.code], { type: "text/html;charset=utf-8" }));
+    $("ht-status").textContent = "已下載 " + htFileName() + "，連按兩下就能打開" + r.warn;
+  });
+  $("ht-clear").addEventListener("click", function () {
+    $("ht-code").value = ""; var f = $("ht-frame"); f.removeAttribute("srcdoc"); f.hidden = true; $("ht-status").textContent = "";
+  });
+
+  /* ---------- 做自己的教練 ---------- */
+  var STYLES = [
+    ["ask", "先問我怎麼想", true, "回答前先問我已經知道什麼、卡在哪裡。"],
+    ["hint", "一次只給一個提示", true, "一次只給一個提示或一個步驟，等我回應再繼續。"],
+    ["example", "多用生活例子", true, "解釋時舉生活中的例子或比喻。"],
+    ["check", "最後出一題確認我會了", true, "結束前出一題類似的題目讓我自己做。"],
+    ["cheer", "多鼓勵我", false, "多鼓勵我，答錯時告訴我錯在哪裡、下次怎麼做。"],
+    ["summary", "最後幫我整理三行重點", false, "結束時用三行整理：學會什麼、要小心什麼、下次複習什麼。"],
+    ["english", "中英對照", false, "重要的名詞同時寫中文和英文。"]
+  ];
+  $("b-style").innerHTML = STYLES.map(function (s) { return "<label><input type='checkbox' value='" + s[0] + "'" + (s[2] ? " checked" : "") + ">" + s[1] + "</label>"; }).join("");
+  var NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+  var bMode = "open";
+  var draft = load("draft", null);
+  if (draft) {
+    ["name", "title", "when", "subject", "extra"].forEach(function (k) { if (draft[k] != null) $("b-" + k).value = draft[k]; });
+    if (draft.style) document.querySelectorAll("#b-style input").forEach(function (c) { c.checked = draft.style.indexOf(c.value) >= 0; });
+  }
+  function builderState() {
+    return { name: $("b-name").value.trim(), title: $("b-title").value.trim() || "我的學習教練", when: $("b-when").value.trim(), subject: $("b-subject").value,
+      extra: $("b-extra").value.trim(), style: [].filter.call(document.querySelectorAll("#b-style input"), function (c) { return c.checked; }).map(function (c) { return c.value; }) };
+  }
+  function nameCheck(n) {
+    if (!n) return [false, "請輸入技能名稱"];
+    if (n.length > 64) return [false, "名稱太長，最多 64 個字元"];
+    if (/[A-Z]/.test(n)) return [false, "要用小寫英文，例如 " + n.toLowerCase()];
+    if (/[㐀-鿿]/.test(n)) return [false, "技能名稱要用英文；中文寫在「中文小名」"];
+    if (/[ _]/.test(n)) return [false, "空格和底線請改成連字號 -，例如 " + n.replace(/[ _]+/g, "-").toLowerCase()];
+    if (!NAME_RE.test(n)) return [false, "只能用小寫英文、數字和連字號 -，開頭結尾不能是 -"];
+    return [true, "✔ 名稱可以用，叫它時打 @" + n];
+  }
+  function buildMd(st) {
+    var styleLines = STYLES.filter(function (s) { return st.style.indexOf(s[0]) >= 0; }).map(function (s) { return "- " + s[3]; });
+    var desc = st.title + "（" + (st.subject === "不限科目" ? "各科" : st.subject) + "學習教練）。使用時機：" + (st.when || "我需要學習幫忙的時候") + "。用引導的方式幫我學，不直接給答案。";
+    var lines = ["---", "name: " + st.name, "description: " + desc.replace(/\n/g, " "), "---", "", "# " + st.name + "（" + st.title + "）", "",
+      "你是我的" + (st.subject === "不限科目" ? "" : st.subject + "科") + "學習教練，目標是讓我自己學會。", "", COMMON.trim(), "", "## 教練的風格", ""].concat(styleLines.length ? styleLines : ["- 用清楚、友善的方式陪我學習。"]);
+    if (st.extra) lines.push("", "## 我的特別要求", "", st.extra);
+    return lines.join("\n") + "\n";
+  }
+  function renderBuilder() {
+    var st = builderState(), nc = nameCheck(st.name);
+    $("b-name-check").textContent = nc[1]; $("b-name-check").className = "status" + (nc[0] ? "" : " bad");
+    var md = buildMd(st);
+    $("b-out").textContent = bMode === "md" ? md : openingFrom(md, st.title);
+    $("b-dl").disabled = !nc[0]; $("b-save").disabled = !nc[0];
+    save("draft", st);
+    return { st: st, md: md, ok: nc[0] };
+  }
+  $("builder").addEventListener("input", renderBuilder);
+  $("builder").addEventListener("change", renderBuilder);
+  document.querySelectorAll("#b-mode button").forEach(function (b) {
+    b.addEventListener("click", function () { bMode = b.dataset.m; document.querySelectorAll("#b-mode button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); renderBuilder(); });
+  });
+  $("b-copy").addEventListener("click", function () { copyText($("b-out").textContent, bMode === "md" ? "已複製 SKILL.md" : "已複製開場提示詞", $("b-out")); });
+  $("b-dl").addEventListener("click", function () { var r = renderBuilder(); if (r.ok) download(r.st.name + ".zip", skillZip(r.st.name, r.md)); });
+
+  /* ---------- 我的技能清單 ---------- */
+  var mine = load("mine", []);
+  function renderMine() {
+    $("mylist").innerHTML = mine.length ? mine.map(function (m, i) {
+      return "<div class='item'><div><b>" + esc(m.title || m.name) + "</b> <span class='at-name small' style='color:var(--coral)'>@" + esc(m.name) + "</span></div>" +
+        "<div class='btns'><button class='btn' data-my='open' data-i='" + i + "'>複製開場提示詞</button><button class='btn' data-my='zip' data-i='" + i + "'>下載</button>" +
+        (m.state ? "<button class='btn' data-my='edit' data-i='" + i + "'>載入編輯</button>" : "") + "<button class='btn warn' data-my='del' data-i='" + i + "'>刪除</button></div></div>";
+    }).join("") : "<p class='small muted'>還沒有技能。在上面做一個，按「存進我的清單」；或按「匯入」放回以前匯出的檔案。</p>";
+    $("my-export").disabled = !mine.length;
+  }
+  function upsert(item) {
+    var i = mine.findIndex(function (m) { return m.name === item.name; });
+    if (i >= 0) mine[i] = item; else mine.push(item);
+    save("mine", mine); renderMine(); return i >= 0;
+  }
+  $("b-save").addEventListener("click", function () {
+    var r = renderBuilder(); if (!r.ok) return;
+    var upd = upsert({ name: r.st.name, title: r.st.title, md: r.md, state: r.st });
+    $("b-status").textContent = upd ? "已更新清單裡的 @" + r.st.name : "已存進我的清單";
+  });
+  $("mylist").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-my]"); if (!b) return;
+    var m = mine[Number(b.dataset.i)];
+    if (b.dataset.my === "open") copyText(openingFrom(m.md, m.title || m.name), "已複製開場提示詞");
+    if (b.dataset.my === "zip") download(m.name + ".zip", skillZip(m.name, m.md));
+    if (b.dataset.my === "edit") {
+      ["name", "title", "when", "subject", "extra"].forEach(function (k) { $("b-" + k).value = m.state[k] || ""; });
+      document.querySelectorAll("#b-style input").forEach(function (c) { c.checked = m.state.style.indexOf(c.value) >= 0; });
+      renderBuilder(); $("builder").scrollIntoView({ behavior: "smooth" });
+    }
+    if (b.dataset.my === "del") { mine.splice(Number(b.dataset.i), 1); save("mine", mine); renderMine(); }
+  });
+  $("my-export").addEventListener("click", function () {
+    download("my-study-coaches.zip", makeZip(mine.map(function (m) { return { name: m.name + "/SKILL.md", content: m.md }; })));
+  });
+  function importMd(text, fallbackName) {
+    var p = splitMd(text), name = p.name || fallbackName;
+    if (!NAME_RE.test(name)) throw new Error(fallbackName + "：技能名稱「" + name + "」不符合規定");
+    var t = /^#\s+\S+（(.+)）/m.exec(p.body);
+    return upsert({ name: name, title: t ? t[1] : name, md: text.replace(/\r\n/g, "\n") });
+  }
+  $("my-import").addEventListener("change", function (e) {
+    var files = [].slice.call(e.target.files); e.target.value = "";
+    var add = 0, upd = 0, errs = [];
+    Promise.all(files.map(function (f) {
+      return f.arrayBuffer().then(function (buf) {
+        if (/\.md$/i.test(f.name)) { importMd(new TextDecoder().decode(buf), f.name.replace(/\.md$/i, "").replace(/^SKILL$/i, "my-skill")) ? upd++ : add++; return; }
+        return readZip(buf).then(function (ents) {
+          var mds = ents.filter(function (x) { return /(^|\/)SKILL\.md$/i.test(x.name); });
+          if (!mds.length) throw new Error(f.name + "：找不到 SKILL.md");
+          mds.forEach(function (x) {
+            var folder = x.name.split("/").slice(-2, -1)[0] || f.name.replace(/\.zip$/i, "");
+            try { importMd(new TextDecoder().decode(x.data), folder) ? upd++ : add++; } catch (er) { errs.push(er.message); }
+          });
+        });
+      }).catch(function (er) { errs.push(er.message); });
+    })).then(function () {
+      $("my-status").textContent = "新增 " + add + " 個、更新 " + upd + " 個" + (errs.length ? "；無法匯入：" + errs.join("、") : "");
+      $("my-status").className = "status" + (errs.length ? " bad" : "");
+    });
+  });
+  renderMine();
+  renderBuilder();
+
+  /* ---------- 讀書方法 ---------- */
+  var METHODS = DATA.content.methods;
+  $("methods").innerHTML = METHODS.map(function (m, i) {
+    return "<div class='mini'><div class='head' style='display:flex;gap:10px;align-items:center'><span class='big-emoji'>" + m[0] + "</span><h3>" + m[1] + "</h3></div><p class='small'>" + m[2] + "</p>" +
+      "<pre class='prompt small' id='method-" + i + "'>" + esc(m[3]).replace(/(@[a-z-]+)/g, "<span class='at'>$1</span>") + "</pre><div class='btns'><button class='btn' data-copy='method-" + i + "'>複製</button></div></div>";
+  }).join("");
+
+  /* 間隔複習 */
+  var GAPS = [1, 3, 7, 14, 30];
+  function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function addDays(s, n) { var p = s.split("-").map(Number), d = new Date(p[0], p[1] - 1, p[2] + n); return ymd(d); }
+  var WEEK = "日一二三四五六";
+  function wk(s) { var p = s.split("-").map(Number); return "（" + WEEK[new Date(p[0], p[1] - 1, p[2]).getDay()] + "）"; }
+  $("sr-date").value = ymd(new Date());
+  function srDates() { var d = $("sr-date").value; return d ? GAPS.map(function (g) { return addDays(d, g); }) : []; }
+  function renderSr() {
+    $("sr-list").innerHTML = srDates().map(function (d, i) { return "<li>第 " + (i + 1) + " 次複習（隔 " + GAPS[i] + " 天）：<b>" + d + wk(d) + "</b></li>"; }).join("");
+  }
+  var srMine = load("sr", []);
+  var today = ymd(new Date());
+  function renderSrMine() {
+    if (!srMine.length) { $("sr-mine").innerHTML = ""; return; }
+    var due = [];
+    $("sr-mine").innerHTML = "<h3 style='margin-top:8px'>我的複習表</h3><div class='mylist'>" + srMine.map(function (it, i) {
+      var next = it.dates.filter(function (d, k) { return !it.done[k]; })[0];
+      if (next && next <= today) due.push(it.what);
+      return "<div class='item'><div><b>" + esc(it.what) + "</b><div class='small muted'>" + it.dates.map(function (d, k) { return (it.done[k] ? "✅" : d <= today ? "⏰" : "⬜") + d.slice(5); }).join("　") + "</div></div>" +
+        "<div class='btns'><button class='btn' data-sr='done' data-i='" + i + "'" + (next ? "" : " disabled") + ">" + (next ? "完成一次複習" : "全部完成 🎉") + "</button><button class='btn warn' data-sr='del' data-i='" + i + "'>刪除</button></div></div>";
+    }).join("") + "</div>" + (due.length ? "<p class='fb no small' style='margin-top:8px'>⏰ 今天該複習：" + due.map(esc).join("、") + "</p>" : "");
+  }
+  $("sr-card").addEventListener("input", renderSr);
+  $("sr-add").addEventListener("click", function () {
+    var what = $("sr-what").value.trim(); if (!what || !$("sr-date").value) { $("sr-status").textContent = "請填好學了什麼和日期"; $("sr-status").className = "status bad"; return; }
+    srMine.push({ what: what, start: $("sr-date").value, dates: srDates(), done: GAPS.map(function () { return false; }) });
+    save("sr", srMine); renderSrMine(); $("sr-status").textContent = "已加入我的複習表"; $("sr-status").className = "status";
+  });
+  $("sr-mine").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-sr]"); if (!b) return; var it = srMine[Number(b.dataset.i)];
+    if (b.dataset.sr === "done") { var k = it.done.indexOf(false); if (k >= 0) it.done[k] = true; }
+    if (b.dataset.sr === "del") srMine.splice(Number(b.dataset.i), 1);
+    save("sr", srMine); renderSrMine();
+  });
+  function icsEsc(s) { return String(s).replace(/[\\;,]/g, function (c) { return "\\" + c; }).replace(/\n/g, "\\n"); }
+  $("sr-ics").addEventListener("click", function () {
+    var items = srMine.length ? srMine : [{ what: $("sr-what").value.trim() || "複習", dates: srDates() }];
+    var stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+    var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//AI Study Buddy//ZH-TW", "CALSCALE:GREGORIAN"];
+    items.forEach(function (it, a) {
+      it.dates.forEach(function (d, k) {
+        var s = d.replace(/-/g, ""), e = addDays(d, 1).replace(/-/g, "");
+        lines.push("BEGIN:VEVENT", "UID:ssa-" + a + "-" + k + "-" + s + "-" + stamp + "@study", "DTSTAMP:" + stamp, "DTSTART;VALUE=DATE:" + s, "DTEND;VALUE=DATE:" + e,
+          "SUMMARY:" + icsEsc("📚 複習：" + it.what + "（第 " + (k + 1) + " 次）"), "DESCRIPTION:" + icsEsc("先蓋起來自己回想，再對照課本。可以用 @quiz-me 考自己。"), "END:VEVENT");
+      });
+    });
+    lines.push("END:VCALENDAR");
+    download("review-schedule.ics", new Blob([lines.join("\r\n") + "\r\n"], { type: "text/calendar" }));
+  });
+  renderSr(); renderSrMine();
+
+  /* 升學地圖 */
+  var TL = DATA.content.timeline;
+  function renderTl(stage) {
+    $("timeline").innerHTML = TL.map(function (t) {
+      return "<div class='tl" + (t[0] === stage ? " now" : "") + "'><div class='when'>" + (t[0] === stage ? "📍 " : "") + t[1] + "</div><ul class='small'>" + t[2].map(function (x) { return "<li>" + esc(x).replace(/(@[a-z-]+)/g, "<code>$1</code>") + "</li>"; }).join("") + "</ul></div>";
+    }).join("");
+  }
+  stageListeners.push(renderTl);
+  renderTl(null);
+
+  /* ---------- 帶著走：搬家清單、給未來的自己、備份 ---------- */
+  var MOVE = DATA.content.move;
+  var moveDone = load("move", []);
+  function renderMove() {
+    $("move-list").innerHTML = MOVE.map(function (m, i) { return "<label style='display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer'><input type='checkbox' data-mv='" + i + "'" + (moveDone[i] ? " checked" : "") + " style='margin-top:6px'><span>" + esc(m) + "</span></label>"; }).join("");
+    var n = moveDone.filter(Boolean).length;
+    $("move-count").textContent = "完成 " + n + "／" + MOVE.length + (n === MOVE.length ? "　🎉 搬家完成，國中見！" : "");
+  }
+  $("move-list").addEventListener("change", function (e) { if (e.target.dataset.mv != null) { moveDone[e.target.dataset.mv] = e.target.checked; save("move", moveDone); renderMove(); } });
+  renderMove();
+  $("future-note").value = load("note", "");
+  $("future-note").addEventListener("input", function () { save("note", $("future-note").value); });
+
+  var BK = ["mine", "sr", "scn", "move", "note", "stage", "draft", "nb"];
+  $("bk-export").addEventListener("click", function () {
+    var data = { app: "ai-study-buddy", version: window.APP_VERSION, saved: new Date().toISOString(), data: {} };
+    BK.forEach(function (k) { var v = load(k, null); if (v != null) data.data[k] = v; });
+    download("我的AI學習夥伴備份_" + ymd(new Date()) + ".json", new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    $("bk-status").textContent = "已下載備份檔";
+  });
+  $("bk-import").addEventListener("change", function (e) {
+    var f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    f.text().then(function (t) {
+      var d = JSON.parse(t); if (d.app !== "ai-study-buddy" || !d.data) throw new Error("這不是 AI 學習夥伴的備份檔");
+      BK.forEach(function (k) { if (k in d.data) save(k, d.data[k]); });
+      $("bk-status").textContent = "已還原，重新整理後生效…"; $("bk-status").className = "status";
+      setTimeout(function () { location.reload(); }, 800);
+    }).catch(function (er) { $("bk-status").textContent = "無法還原：" + er.message; $("bk-status").className = "status bad"; });
+  });
+
+  /* 最後套用階段（會觸發各區更新） */
+  setStage(load("stage", "國小"));
+})();
+</script>
+</body>
+</html>

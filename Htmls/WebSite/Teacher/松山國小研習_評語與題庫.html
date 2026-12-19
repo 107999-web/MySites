@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>松山國小研習：評語與題庫技能</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+/* 和 Gemini技能教學助手.html 同一套配色與元件（這頁是獨立檔，主程式不動） */
+:root {
+  --bg: #F6F4EE; --surface: #FFFFFF; --ink: #1E2B33; --muted: #56636B; --line: #DDD8CC;
+  --brand: #1F3A4D; --brand-ink: #FAF7F0; --accent: #B5561F; --accent-soft: #FBE8DA; --ok: #2E6E5E;
+  --warn: #9A5B00; --bad: #B3261E;
+  --code-bg: #1F3A4D; --code-ink: #F3EFE6; --code-mark: #F2A65A;
+  --add: #DDEFE7; --del: #F8DEDB;
+  --font-display: "LXGW WenKai TC", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141B20; --surface: #1C252C; --ink: #E9E5DC; --muted: #A4AEB4; --line: #33414A;
+    --brand: #9CC3D6; --brand-ink: #10181D; --accent: #F2A65A; --accent-soft: #3A2A1E; --ok: #7CC2AE;
+    --warn: #F2C26B; --bad: #F2A39C; --code-bg: #0E1418; --code-ink: #EDE8DE; --add: #1E3A31; --del: #46221F; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6; }
+:root[data-font="large"] body { font-size: 18.5px; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 28px max(16px, env(safe-area-inset-left, 0px)) 64px; display: flex; flex-direction: column; gap: 24px; }
+header { display: flex; flex-direction: column; gap: 6px; }
+.eyebrow { font-size: 13px; letter-spacing: 0.12em; color: var(--accent); font-weight: 700; }
+h1 { font-family: var(--font-display); font-size: clamp(28px, 4vw, 40px); font-weight: 700; color: var(--brand); margin: 0; line-height: 1.25; text-wrap: balance; }
+.lede { color: var(--muted); margin: 0; max-width: 68ch; }
+.privacy { display: flex; gap: 10px; align-items: flex-start; background: var(--accent-soft); border-radius: 10px; padding: 12px 16px; font-size: 15px; }
+.privacy b { color: var(--accent); white-space: nowrap; }
+.topbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.views { display: inline-flex; flex-wrap: wrap; gap: 4px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 14px; padding: 4px; }
+.vtab { font: inherit; font-size: 15px; font-weight: 700; border: 0; background: transparent; color: var(--muted); padding: 8px 16px; border-radius: 10px; cursor: pointer; }
+.vtab[aria-selected="true"] { background: var(--brand); color: var(--brand-ink); }
+.view { display: flex; flex-direction: column; gap: 24px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.card h2, .card h3 { font-family: var(--font-display); margin: 0; color: var(--brand); line-height: 1.35; }
+.card h2 { font-size: 24px; } .card h3 { font-size: 21px; }
+.card > p, .sub { margin: 0; color: var(--muted); font-size: 15px; }
+.kicker { font-size: 13px; letter-spacing: 0.08em; font-weight: 700; color: var(--accent); }
+.hero { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.hero h2 { color: inherit; font-size: clamp(22px, 3vw, 30px); }
+.hero > p { color: inherit; opacity: 0.92; max-width: 72ch; font-size: 16px; }
+.hero code { background: color-mix(in srgb, var(--brand-ink) 18%, transparent); padding: 1px 6px; border-radius: 6px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.skillcard { background: var(--bg); border: 1.5px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.skillcard .sname { font-family: ui-monospace, Consolas, monospace; font-weight: 700; color: var(--brand); }
+.note-box { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; font-size: 15px; }
+.note-box strong { color: var(--brand); }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+table.concepts { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 15px; }
+.concepts th { text-align: left; background: var(--bg); color: var(--muted); font-size: 13px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.concepts td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.concepts tr:last-child td { border-bottom: 0; }
+.concepts td:first-child { font-weight: 700; white-space: nowrap; }
+code, .mono { font-family: ui-monospace, Consolas, monospace; }
+code.inline, .concepts code, .note-box code, .issue code, .check-list code { font-size: 13px; background: var(--bg); border: 1px solid var(--line); padding: 0 5px; border-radius: 5px; overflow-wrap: anywhere; }
+.good { color: var(--ok); font-weight: 700; } .warnc { color: var(--warn); font-weight: 700; } .badc { color: var(--bad); font-weight: 700; }
+.btn { font: inherit; font-weight: 700; font-size: 15px; border-radius: 10px; padding: 10px 18px; cursor: pointer; border: 1.5px solid var(--brand); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: var(--brand); color: var(--brand-ink); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.ghost { background: transparent; color: var(--brand); }
+.btn.small { font-size: 14px; padding: 6px 12px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.status { font-size: 14px; color: var(--ok); font-weight: 700; }
+.btn:focus-visible, .vtab:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { font: inherit; font-size: 14px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); padding: 4px 12px; border-radius: 999px; cursor: pointer; }
+.pill[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.tag { font-size: 13px; font-weight: 700; border-radius: 999px; padding: 2px 10px; white-space: nowrap; text-align: center; }
+.tag.talk { background: color-mix(in srgb, var(--brand) 12%, var(--surface)); color: var(--brand); }
+.tag.hands { background: var(--accent-soft); color: var(--accent); }
+.tag.demo { background: color-mix(in srgb, var(--ok) 14%, var(--surface)); color: var(--ok); }
+.go { font: inherit; font-size: 13px; color: var(--brand); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; white-space: nowrap; }
+.issues { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.issue { border: 1.5px solid var(--line); border-left: 5px solid var(--bad); border-radius: 12px; padding: 14px 16px; background: var(--bg); display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+.issue.mid { border-left-color: var(--warn); }
+.issue.low { border-left-color: var(--brand); }
+.issue .h { font-weight: 700; display: flex; justify-content: space-between; gap: 8px; }
+.issue .lv { font-size: 12px; font-weight: 700; color: var(--bad); white-space: nowrap; }
+.issue.mid .lv { color: var(--warn); } .issue.low .lv { color: var(--brand); }
+.issue p { margin: 0; }
+.issue .fix { border-top: 1px dashed var(--line); padding-top: 6px; }
+.issue .fix b { color: var(--ok); }
+details.raw { border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+details.raw summary { cursor: pointer; padding: 10px 14px; font-weight: 700; color: var(--brand); }
+.prompt { background: var(--code-bg); color: var(--code-ink); border-radius: 12px; padding: 18px 20px; white-space: pre-wrap; word-break: break-word; font-family: var(--font-body); font-size: 14.5px; line-height: 1.7; max-height: 560px; overflow: auto; margin: 0; }
+details.raw .prompt { margin: 0 12px 12px; }
+.builder { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 860px) { .builder { grid-template-columns: minmax(0, 1fr); } }
+.col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.out { position: sticky; top: 16px; }
+@media (max-width: 860px) { .out { position: static; } }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field > label, .field > .lbl { font-weight: 700; font-size: 15px; }
+.hint { font-size: 13px; color: var(--muted); }
+.hint.ok { color: var(--ok); } .hint.warn { color: var(--warn); } .hint.bad { color: var(--bad); }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; }
+input[type="text"], input[type="number"], select, textarea { font: inherit; font-size: 15px; color: var(--ink); background: var(--bg); border: 1.5px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; }
+textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+.checks { display: flex; flex-wrap: wrap; gap: 8px; }
+.check { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 15px; cursor: pointer; background: var(--bg); }
+.check:has(input:checked) { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, var(--bg)); }
+.check input { accent-color: var(--ok); margin: 0; }
+.check small { color: var(--muted); }
+.drop { border: 1.5px dashed var(--line); border-radius: 12px; padding: 14px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.drop.drag { border-color: var(--accent); background: var(--accent-soft); }
+.drop .hint { flex: 1 1 240px; }
+.att-list { display: flex; flex-direction: column; gap: 8px; }
+.att-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto; gap: 8px 12px; align-items: center; background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.att-row .p { font-family: ui-monospace, Consolas, monospace; font-size: 13px; overflow-wrap: anywhere; }
+.att-row .p small { display: block; font-family: var(--font-body); color: var(--muted); font-size: 12px; }
+@media (max-width: 640px) { .att-row { grid-template-columns: minmax(0, 1fr) auto; } .att-row input { grid-column: 1 / -1; grid-row: 2; } }
+.check-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 15px; }
+.check-list li { display: flex; gap: 8px; align-items: flex-start; }
+.check-list li > span:first-child { flex: none; width: 1.4em; text-align: center; font-weight: 700; }
+.check-list .ok > span:first-child { color: var(--ok); }
+.check-list .warn > span:first-child { color: var(--warn); }
+.check-list .bad > span:first-child { color: var(--bad); }
+.test-box { background: var(--bg); border: 1.5px dashed var(--brand); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.test-box .head { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; font-weight: 700; color: var(--brand); }
+.test-box pre { margin: 0; font-family: var(--font-body); font-size: 14px; line-height: 1.6; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; white-space: pre-wrap; word-break: break-word; }
+.calls { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.app-ver { margin: 0; font-size: 13px; color: var(--muted); text-align: right; }
+@media print { body { background: #fff; } .views, .no-print, .actions { display: none !important; } .card { break-inside: avoid; } .out { position: static; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">教師 AI 研習・松山國小場</div>
+    <h1>動手做：<span style="display:inline-block">評語與命題技能</span></h1>
+    <p class="lede">以松山國小提供的評語、題庫技能為範本，改成自己班級、自己科目的版本，下載 .zip 上傳 Gemini。做好之後，再對照「常見錯誤」檢查一次。</p>
+  </header>
+
+  <div class="topbar">
+    <div class="views" role="tablist" aria-label="頁面" id="views">
+      <button class="vtab" role="tab" type="button" data-view="make" aria-selected="true">動手做</button>
+      <button class="vtab" role="tab" type="button" data-view="mistakes" aria-selected="false">常見錯誤</button>
+      <button class="vtab" role="tab" type="button" data-view="advanced" aria-selected="false">進階用法</button>
+    </div>
+    <div class="actions no-print">
+      <button class="btn ghost small" id="btn-font" type="button" aria-pressed="false">字體：標準</button>
+    </div>
+  </div>
+
+  <div class="privacy" role="note"><b>個資提醒</b><span>寫評語時不要輸入學生全名、學號或家庭狀況，用座號或「○○」代替，貼回成績系統時再填上名字。</span></div>
+
+  <!-- ==================== 動手做 ==================== -->
+  <section class="view" id="view-make" role="tabpanel">
+    <div class="card">
+      <div class="kicker">改成自己的版本</div>
+      <h3>以松山國小的技能為範本，做一個自己的</h3>
+      <p class="hint" style="font-size:15px">不想從頭做？可以先下載做好的範例技能包，直接上傳 Gemini 試用：</p>
+      <div class="actions" id="sample-dl"></div>
+      <p class="hint" id="sample-hint">下載連結需要和 <code class="inline">松山國小研習/</code> 資料夾放在一起（從專案資料夾或研習下載站開這一頁就可以）。</p>
+      <div class="pills" role="group" aria-label="選擇要做的技能" id="make-pick">
+        <button type="button" class="pill" data-make="c" aria-pressed="true">評語技能（導師）</button>
+        <button type="button" class="pill" data-make="e" aria-pressed="false">命題技能（各科）</button>
+      </div>
+    </div>
+
+    <!-- 評語 -->
+    <div class="builder" id="make-c">
+      <div class="col">
+        <div class="card">
+          <h3>評語技能設定</h3>
+          <div class="field"><label for="c-name">技能名稱（英文小寫＋連字號）</label><input type="text" id="c-name" value="write-term-comments" autocomplete="off"><span class="hint" id="c-name-hint"></span></div>
+          <div class="row">
+            <div class="field"><label for="c-band">年段</label><select id="c-band"><option value="low">低年級（一、二年級）</option><option value="mid">中年級（三、四年級）</option><option value="high" selected>高年級（五、六年級）</option></select></div>
+            <div class="field"><label for="c-call">評語中稱呼學生</label><select id="c-call"><option>你</option><option>孩子</option><option value="">不直接稱呼</option></select></div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="c-min">最少字數</label><input type="number" id="c-min" value="80" min="20" max="400"></div>
+            <div class="field"><label for="c-max">最多字數</label><input type="number" id="c-max" value="120" min="30" max="500"></div>
+          </div>
+          <div class="field"><span class="lbl">附上哪些領域的評語詞庫</span><div class="checks" id="c-subjects"></div><span class="hint" id="c-db-hint"></span></div>
+          <div class="field"><span class="lbl">其他參考</span>
+            <div class="checks">
+              <label class="check"><input type="checkbox" id="c-personality" checked> 個性與生活表現範例 <small>（1118.pdf 轉文字）</small></label>
+              <label class="check"><input type="checkbox" id="c-examples" checked> 附上 2 個範例評語</label>
+            </div>
+          </div>
+          <div class="field"><label for="c-mine">我自己寫過的評語（選填，最能讓 AI 像你）</label><textarea id="c-mine" rows="5" placeholder="貼上 3～10 則自己寫過的評語，刪去學生姓名。&#10;這是原本網頁「建立評語技能」的做法，可以和詞庫一起用。"></textarea></div>
+        </div>
+      </div>
+      <div class="col out">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3>SKILL.md 預覽</h3><span class="hint" id="c-size"></span></div>
+          <pre class="prompt" id="c-out"></pre>
+          <ul class="check-list" id="c-check"></ul>
+          <div class="actions">
+            <button class="btn primary" type="button" id="c-dl">下載技能包 .zip</button>
+            <button class="btn ghost" type="button" id="c-copy">複製 SKILL.md</button>
+            <span class="status" id="c-status" role="status"></span>
+          </div>
+          <div class="test-box"><div class="head">上傳後測試看看<button class="btn ghost small" type="button" id="c-test-copy">複製</button></div><pre id="c-test"></pre></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 題庫 -->
+    <div class="builder" id="make-e" hidden>
+      <div class="col">
+        <div class="card">
+          <h3>命題技能設定</h3>
+          <div class="field"><label for="e-name">技能名稱（英文小寫＋連字號）</label><input type="text" id="e-name" value="make-social-exams" autocomplete="off"><span class="hint" id="e-name-hint"></span></div>
+          <div class="row">
+            <div class="field"><label for="e-subject">科目</label><select id="e-subject"><option>社會</option><option>國語</option><option>數學</option><option>自然</option><option>英語</option><option>其他</option></select></div>
+            <div class="field"><label for="e-grade">年級</label><select id="e-grade"><option value="3">三年級</option><option value="4">四年級</option><option value="5">五年級</option><option value="6" selected>六年級</option><option value="1">一年級</option><option value="2">二年級</option></select></div>
+            <div class="field"><label for="e-pub">版本</label><input type="text" id="e-pub" value="康軒" placeholder="例如 康軒"></div>
+          </div>
+          <div class="field"><label for="e-range">單元範圍</label><input type="text" id="e-range" value="上學期 第3～4單元"></div>
+          <div class="field"><span class="lbl">這個技能要會做哪些事</span>
+            <div class="checks" id="e-flows">
+              <label class="check"><input type="checkbox" value="q" checked> 出題</label>
+              <label class="check"><input type="checkbox" value="p" checked> 考卷製作</label>
+              <label class="check"><input type="checkbox" value="r" checked> 審題</label>
+              <label class="check"><input type="checkbox" value="a" checked> 命題分析</label>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field"><label for="e-basic">基礎概念題比例（%）</label><input type="number" id="e-basic" value="60" min="0" max="100"><span class="hint">其餘為情境應用與整合題</span></div>
+          </div>
+          <div class="field"><label for="e-extra">其他要求（選填）</label><textarea id="e-extra" rows="3" placeholder="例如：選擇題一律四個選項；題幹不超過 60 字。"></textarea></div>
+        </div>
+        <div class="card">
+          <h3>附加參考檔（考卷、學習單）</h3>
+          <div class="drop" id="e-drop">
+            <span class="hint">PDF、.md、.txt、.csv 放進 <code class="inline">references/</code>。每檔 10 MB、合計 20 MB 以內（和原本網頁相同）。<b>課本、教冊通常太大</b>，改在對話中上傳或用 Gemini Notebook。</span>
+            <label class="btn ghost small">選擇檔案<input type="file" id="e-file" multiple accept=".pdf,.md,.txt,.csv" hidden></label>
+          </div>
+          <label class="check" style="align-self:flex-start"><input type="checkbox" id="e-ascii" checked> 中文檔名自動改成英文 <small>（Gemini 讀中文檔名還沒實測過）</small></label>
+          <div class="att-list" id="e-atts"></div>
+          <p class="hint" id="e-att-sum"></p>
+        </div>
+      </div>
+      <div class="col out">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h3>SKILL.md 預覽</h3><span class="hint" id="e-size"></span></div>
+          <pre class="prompt" id="e-out"></pre>
+          <ul class="check-list" id="e-check"></ul>
+          <div class="actions">
+            <button class="btn primary" type="button" id="e-dl">下載技能包 .zip</button>
+            <button class="btn ghost" type="button" id="e-copy">複製 SKILL.md</button>
+            <span class="status" id="e-status" role="status"></span>
+          </div>
+          <div class="test-box"><div class="head">上傳後測試看看<button class="btn ghost small" type="button" id="e-test-copy">複製</button></div><pre id="e-test"></pre></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 常見錯誤 ==================== -->
+  <section class="view" id="view-mistakes" role="tabpanel" hidden>
+    <div class="card">
+      <div class="kicker">一、打包與檔案</div>
+      <h3>做技能包最常卡住的地方</h3>
+      <p>這一類錯誤會讓技能「讀不到資料」，上傳後看起來正常，用的時候才發現 AI 在猜。</p>
+      <div class="issues">
+        <div class="issue"><div class="h"><span>SKILL.md 寫了參考檔，打包時卻沒放進去</span><span class="lv">會讀不到資料</span></div><p>指示裡寫「請參考 <code>references/xxx.md</code>」，但 .zip 裡沒有這個檔。AI 找不到時，可能說找不到，也可能自己編。</p><p class="fix"><b>建議：</b>打包後打開 .zip 對一次；或把 .zip 拖進「進階用法 → 技能包健檢」，會自動列出少了哪些檔。</p></div>
+        <div class="issue"><div class="h"><span>檔名對不起來</span><span class="lv">會讀不到資料</span></div><p>SKILL.md 寫英文檔名，實際放的是中文檔名（或後來改過名字），AI 依名字找檔就對不到。</p><p class="fix"><b>建議：</b>SKILL.md 裡寫的檔名要和檔案一字不差。建議一律用英文檔名，「動手做」的命題技能可以自動改好。</p></div>
+        <div class="issue mid"><div class="h"><span>文字檔是舊式 Big5 編碼</span><span class="lv">可能讓結果變差</span></div><p>早期 Windows 記事本存的 .txt 常是 Big5，放進技能包很可能被讀成亂碼。</p><p class="fix"><b>建議：</b>先轉成 UTF-8 再放（「進階用法」有轉檔工具，可以一次轉很多個）。</p></div>
+        <div class="issue mid"><div class="h"><span>把整本課本、教冊放進技能包</span><span class="lv">可能讓結果變差</span></div><p>附加檔每檔 10 MB、合計 20 MB；課本、教冊常常超過。就算放得進去，檔案太多 AI 也不一定每份都讀。</p><p class="fix"><b>建議：</b>技能包只放小而常用的：考卷、學習單、詞庫。課本、教冊在對話中上傳，或用 Gemini Notebook（見「進階用法」）。</p></div>
+        <div class="issue low"><div class="h"><span>附上 Word 檔（.docx）</span><span class="lv">建議</span></div><p>Word 檔在技能包裡能不能讀還沒實測過。</p><p class="fix"><b>建議：</b>另存成 PDF 再放。</p></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="kicker">二、SKILL.md 的寫法</div>
+      <h3>寫得越清楚，AI 越照做</h3>
+      <p>技能能不能在對的時候被叫出來、叫出來後做得好不好，看的是 SKILL.md 怎麼寫。</p>
+      <div class="issues">
+        <div class="issue mid"><div class="h"><span>觸發條件寫得太寬</span><span class="lv">可能讓結果變差</span></div><p>例如「只要描述學生的表現就直接寫評語」：平常和 Gemini 聊班上學生時，也可能突然冒出一段評語。</p><p class="fix"><b>建議：</b>寫明什麼情況才啟動（例如「提供座號並要寫評語時」），再加一句「一般聊天不要自動產出」。</p></div>
+        <div class="issue mid"><div class="h"><span>沒寫「找不到資料怎麼辦」</span><span class="lv">可能讓結果變差</span></div><p>AI 找不到教材時，可能自己編出頁碼或課文內容。</p><p class="fix"><b>建議：</b>加上「參考資料裡沒有就直接說，請使用者補上傳，不要自行編造」。</p></div>
+        <div class="issue low"><div class="h"><span>名稱用中文或有空白</span><span class="lv">建議</span></div><p>學習單教的是英文小寫＋連字號（例如 <code>write-term-comments</code>）；中文名稱在 Gemini 能不能用，還要現場實測。</p><p class="fix"><b>建議：</b>先用英文小寫＋連字號最保險；呼叫時輸入 <code>@名稱</code>。</p></div>
+        <div class="issue low"><div class="h"><span>說明欄沒寫「使用時機：」</span><span class="lv">建議</span></div><p>Gemini 先看說明欄決定要不要用這個技能，時機寫得越清楚越容易被叫到。</p><p class="fix"><b>建議：</b>說明欄寫出「使用時機：」和觸發關鍵字。</p></div>
+        <div class="issue low"><div class="h"><span>一次處理很多筆，卻沒有固定格式</span><span class="lv">建議</span></div><p>一次寫 10 位學生的評語，每次排版都不一樣，貼回成績系統很麻煩。</p><p class="fix"><b>建議：</b>指定表格，例如「座號、評語、字數」，順便讓 AI 自己數字數。</p></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="kicker">三、內容正確與個資</div>
+      <h3>評語和考卷都要經得起家長看</h3>
+      <p>這兩項不寫，技能也能跑，但產出的內容可能出錯或洩漏個資。</p>
+      <div class="issues">
+        <div class="issue mid"><div class="h"><span>沒寫「不可編造」</span><span class="lv">可能讓結果變差</span></div><p>詞庫的句子很完整，AI 容易把詞庫裡的事蹟直接寫進這位學生的評語。</p><p class="fix"><b>建議：</b>注意事項加上：只用老師提供的特質；詞庫只是參考句型，不是這位學生的事實。</p></div>
+        <div class="issue mid"><div class="h"><span>沒有個資規則</span><span class="lv">可能讓結果變差</span></div><p>老師可能順手貼上學生全名、家庭狀況。</p><p class="fix"><b>建議：</b>寫明用座號或「○○」代替，評語中不出現全名、學號或家庭隱私。</p></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="kicker">上傳前</div>
+      <h3>自我檢查清單 <span class="hint" id="mk-count"></span></h3>
+      <p>做完技能包，逐項勾一次。前四項也可以交給「進階用法 → 技能包健檢」自動檢查。</p>
+      <div class="checks" id="mk-list" style="flex-direction:column;align-items:flex-start">
+        <label class="check"><input type="checkbox"> SKILL.md 提到的每個檔案都在 .zip 裡</label>
+        <label class="check"><input type="checkbox"> 檔名和 SKILL.md 寫的一字不差（最好是英文）</label>
+        <label class="check"><input type="checkbox"> 文字檔是 UTF-8（打開不是亂碼）</label>
+        <label class="check"><input type="checkbox"> 每檔 10 MB、合計 20 MB 以內，沒有 Word 檔</label>
+        <label class="check"><input type="checkbox"> 名稱是英文小寫＋連字號</label>
+        <label class="check"><input type="checkbox"> 說明欄寫了「使用時機：」</label>
+        <label class="check"><input type="checkbox"> 寫了什麼情況才啟動、一般聊天不要自動產出</label>
+        <label class="check"><input type="checkbox"> 寫了「找不到資料就直說、不可編造」</label>
+        <label class="check"><input type="checkbox"> 寫了個資規則（座號或○○）</label>
+        <label class="check"><input type="checkbox"> 多筆資料有指定輸出格式</label>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 進階用法 ==================== -->
+  <section class="view" id="view-advanced" role="tabpanel" hidden>
+    <div class="card">
+      <div class="kicker">進階 1</div>
+      <h3>技能包健檢：上傳 Gemini 前先檢查</h3>
+      <p>把任何技能 .zip 拖進來，會檢查 SKILL.md 的格式、提到的檔案在不在、檔案大小、文字檔編碼和中文檔名。檔案只在這台電腦的瀏覽器裡讀，不會上傳。</p>
+      <div class="drop" id="hc-drop"><span class="hint">拖曳 .zip 到這裡，或</span><label class="btn ghost small">選擇 .zip<input type="file" id="hc-file" accept=".zip" hidden></label></div>
+      <div id="hc-out"></div>
+    </div>
+
+    <div class="card">
+      <div class="kicker">進階 2</div>
+      <h3>文字檔亂碼？Big5 轉 UTF-8</h3>
+      <p>舊的評語文字檔常是 Big5 編碼（Windows 記事本早期的預設），Gemini 讀這種檔案很可能變成亂碼。範例技能包的詞庫已經轉好了（原本 <span id="big5-n"></span> 個 .txt）；自己的舊檔也可以拖進來轉。</p>
+      <div class="drop" id="b5-drop"><span class="hint">拖曳 .txt／.csv（可以一次很多個）</span><label class="btn ghost small">選擇檔案<input type="file" id="b5-file" accept=".txt,.csv,.md" multiple hidden></label></div>
+      <div id="b5-out"></div>
+    </div>
+
+    <div class="card">
+      <div class="kicker">進階 3</div>
+      <h3>資料太大怎麼辦？三種放法</h3>
+      <div class="table-wrap"><table class="concepts"><thead><tr><th>放法</th><th>適合</th><th>限制</th><th>題庫的例子</th></tr></thead>
+        <tbody>
+          <tr><td>放進技能包 <code>references/</code></td><td>每次都要用、檔案小的：考卷、學習單、評語詞庫</td><td>網頁限制每檔 10 MB、合計 20 MB；放太多 Gemini 也不一定每份都讀</td><td>範例技能包附 13 份考卷、學習單，約 <span id="exam-mb"></span> MB</td></tr>
+          <tr><td>對話中上傳</td><td>這次才要用的：某一課的課本、教冊</td><td>Gemini 單檔上限 100 MB；每次新對話要重傳</td><td>「@make-social-exams 根據我上傳的課本 3-1 出 10 題選擇題」</td></tr>
+          <tr><td>Gemini Notebook</td><td>整學期都會反覆查的整套教材</td><td>要先整理成筆記本；適合問答、摘要，不是技能</td><td>課本＋教冊 4 課約 <span id="big-mb"></span> MB，放進同一個筆記本</td></tr>
+        </tbody></table></div>
+      <div class="note-box"><strong>課本 PDF 去哪裡拿：</strong>松山國小 6 年級社會（康軒）3-1～4-3 課本已經放在「研習教材下載站」（講師電腦 <code>:8420</code>），研習時可以直接下載。超過 100 MB 的檔案，下載站有 PDF 分割工具。</div>
+    </div>
+
+    <div class="card">
+      <div class="kicker">進階 4</div>
+      <h3>一個技能，四種叫法</h3>
+      <p>題庫技能裡寫了四個工作流程，呼叫時說清楚要哪一個，Gemini 就會照那一段做。按「複製」貼進 Gemini。</p>
+      <div class="calls" id="calls"></div>
+    </div>
+
+    <div class="card">
+      <div class="kicker">進階 5</div>
+      <h3>兩條路合起來：詞庫＋自己的文筆</h3>
+      <p>寫評語技能有兩種做法：一種靠老師自己的評語範例讓 AI 模仿文筆，一種靠規則和詞庫。兩者並不衝突：在「動手做」的評語技能填上「我自己寫過的評語」，SKILL.md 會寫明「用詞參考詞庫、語氣模仿老師範例」，兩邊的好處都拿到。</p>
+      <div class="note-box"><strong>再疊加一個技能：</strong>評語寫好後，同一個對話接著輸入 <code>@親師溝通技能名稱 把 3 號的評語改寫成給家長的期末小卡</code>，就是原本網頁講義裡的「多技能疊加」。</div>
+    </div>
+
+    <div class="card">
+      <div class="kicker">提醒</div>
+      <h3>著作權與分享</h3>
+      <ul style="margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px">
+        <li>題庫資料庫裡的課本、教冊、考卷是<b>出版社的教材</b>，只在研習和自己的教學中使用；分享技能給其他學校時，只分享 SKILL.md，參考檔請對方自己準備。</li>
+        <li>範例技能包的評語參考只用了 1118.pdf 和各領域評語表；網路上找到的評語範例集，分享前先確認來源。</li>
+        <li>詞庫的句子是<b>參考句型</b>，不一定完全適合每個年級或領域。產出後一定要自己讀過再貼。</li>
+      </ul>
+    </div>
+  </section>
+
+  <p class="app-ver" id="app-ver"></p>
+</div>
+
+<script type="application/json" id="ss-data">{"commentDb":[{"file":"國語領域123年級.txt","subject":"國語","grades":[1,2,3],"items":["能正確使用標準國語說話。","能愉快的與人溝通,喜歡聆聽別人的發表","能用完整的語句介紹自己","能清楚說出自己的意思，判斷環境的優劣","能認識注音符號，明白題目意思，並將相關的兩者連在一起","從觀察中認識動物的外型和叫聲，並從活動中評量自己注音符號的能力","學習觀察，並將所看到的完整的說出來","能愉快的與人溝通,能養成仔細聆聽的習慣","誘發小朋友體會成長帶給他們的活力、信心與期待","能具體描述上學途中的景物","能了解大自然生物生長與環境的相依關係","了解課文中生字、語詞、句型的用法，獲得應具備的語文能力","依課文內容培養兒童具備良好的習慣、正確的態度及理想","能正確認念、拼讀及書寫注音符號。","能應用注音符號表情達意，分享經驗。能培養良好的聆聽態度。能自然安靜的欣賞。","能熟習並認念注音符號。能熟習拼音的方法。喜歡聆聽別人發表。能養成仔細聆聽的習慣。","能筆順正確的書寫注音符號。","利用注音符號，提升說話及閱讀能力,能利用注音符號，和他人分享自己的經驗和想法。","能應用注音符號，欣賞語文的優美。","能選擇適合自己程度的注音讀物，擴充閱讀的範圍，培養自我學習興趣","能就所讀的注音讀物，提出自己的看法，並做整理歸納。","能欣賞並朗讀標注注音的優美文學作品。能神情自然，凝視說話者，注意聆聽而不插嘴。","能應用注音符號，紀錄訊息，表達意見,能應用注音符號，輔助表達自己的經驗和想法(如：寫日記、便條等)。","能應用注音符號，來記錄資料。能就所讀的注音讀物，說出自己發現的問題想法。","能應用注音符號輔助識字，擴充閱讀資料。","能應用注音符號，擴充語文學習的空間，增進語文學習興趣。","能利用注音符號輔助認識文字。","能學會使用禮貌的言語，適當應對進退。能主動參與溝通討論，聆聽同學的說明","能利用注音讀物，學習課外閱讀讀物。","能確實把握聆聽的方法,對上課聽講,師長的教授能聽得正確。","能了解同學合師長所表達的意思，達成溝通與討論。","能有條理的掌握上課聽到的教學內容。","能思考導師所表達的教學內容目的。能一邊聆聽，一邊思考。","能概略聽出朗讀時優美的節奏,能聽出師長,同學表達的意思。","能正確發音並說標準語言,更能清楚明白的敘述事情經過。評語(適用一.二.三年級)","能發音正確，口齒清晰,簡單介紹自己。","能正確的使用標準國語說話,並能用完整的語句回答問題。","能用輕鬆自然的態度說話,並能依照教學內容文意，概略讀出聲音的節奏。","能覆述他人所說的意思,能清楚說出自己的想法意思,能清楚敘述所聽到的人事物。","能有禮貌的表達意見,能愉快的與人溝通,能主動使用正確標準語詞說話。","能充分表達的自己的想法,能依主題表達意見,說話語音清晰，語法正確，速度適當","能表達自己的意思，自然與人應對,能先想然後再說，有禮貌的應對。","能養成良好的書寫習慣,自我要求寫出工整的字。","能主動問候他人,能生動活潑敘述故事,能用標準國語說簡單的故事。","能提綱挈領，概略了解課文的內容與大意,能從閱讀過程中，了解中國語文的優美。","能用完整的語句，說出想要完成的事。能把握說話主題。","能培養閱讀的興趣，並培養良好的習慣和態度。能安排自己的讀書計畫。","能喜愛閱讀課外讀物，主動擴展閱讀視野, 能和別人分享閱讀的心得。","能從閱讀過程中，了解不同文化的特色,能培養良好的閱讀興趣、態度和習慣。","能喜愛閱讀課外注音讀物，進而主動擴展閱讀視野。","能經由觀摩、分享與欣賞，培養良好的寫作態度與興趣。","能試著各種文體的寫作方式，並練習寫作,能認識詩歌並欣賞詩辭。","能掌握閱讀的基本技巧,能流暢朗讀文章表達的情感,能理解在閱讀過程中所觀察到的訊息。","能運用學過的字詞，造出通順的句子,能仿寫簡單句型。","能應用文字來表達自己對日常生活的想法。","能相互觀摩作品，分享寫作的樂趣,能經由作品欣賞及朗讀的方式，培養寫作的興趣。","能夠運用各種表達方式習寫作文。","能將日常生活中的事情，來練習寫作簡單的應用文。60"]},{"file":"國語領域456年級.txt","subject":"國語","grades":[4,5,6],"items":["從國語課程中學會能思考並體會文章中解決問題的過程,也已經能思考和批判文章的內容。","從國語課程中學會能在閱讀過程中，培育參與團體的精神，增進人際互動,並能主動記下個人感想及心得，並對作品內容，摘要整理。","從國語課程中學會能應用注音符號，擴充自學能力，提升語文學習效能,並能利用注音符號使用電子媒體(如電子辭典等)，提升自我學習效能。","從國語課程中學會能培養觀察與思考的寫作習慣,能養成觀察周圍事物，並寫下重點的習慣,能正確流暢的遣辭造句、安排段落、組織成篇。","從國語課程中學會引導小朋友認識自己、認識老師與同學，產生班級認同感","對國語課程的表現良好，常自動學習並且和其他同學討論","從國語課程中學會觀察，來表達想法與感情，並付諸實際行動","對國語課程教授內容不是非常熟悉，可以再加強","對國語課程方面的學習，顯得很用心。尤其是上課專心且很有興趣，現在他比以前更認真","從國語課程中激發小朋友學會積極參與班上事務與活動的意願。","從國語課程中已經學會不少技能，並會何其他同學討論，他對國語方面表現很優異","從國語課程中學會能應用注音符號，感受語文的優美,並能了解注音符號中語調的變化，並應用於朗讀文學作品。","從國語課程中學會能養成耐心聆聽鄉土語言的態度,能聽出重點,並能主動參與溝通與協調,也能確實把握聆聽的方法。","從國語課程中學會能應用注音符號，理解字詞音義，提升閱讀成果,能應用注音符號，了解並分辨字詞的音義，提升閱讀成效。","從國語課程中學會能培養良好的聆聽態度,能養成隨時樂於聆聽不同教材的習慣,也能讓對方充分表達意見。","從國語課程中學會能在聆聽過程中，系統歸納他人發表之內容,能發展仔細聆聽與歸納要點的能力,能隨時在聆聽不同教材時，從中獲取有用的資訊。","從國語課程中學會能利用注音符號使用電子媒體(如電子辭典等)，提升自我學習效能,能利用注音輸入的方法，處理資料，提升語文學習效能。","從國語課程中學會能結合科技資訊，提升聆聽的速度與記憶能力，加速學習效果,.能具備聆聽不同媒材的能力,能正確記取聆聽內容的細節與要點","從國語課程中學會能從聆聽中，思考如何解決問題,能聽出對方說話的表達技巧,能聽出他人優美的表達技巧,能主動學習說話者的表達技巧。","從國語課程中學會能在聆聽過程中感受說話者的情緒,能在聆聽過程中，以適當表情或肢體動作回應對方,能概略聽懂鄉土語言表達的重點,能簡要歸納聆聽的內容。","從國語課程中學會說話時能保持適當的速度與音量,在看圖或觀察事物後，能以完整語句簡要說明其內容。","從國語課程中學會能具體詳細的講述一件事情,能與人理性溝通，並表達情意,能說出一段話或一篇短文的要點。","從國語課程中學會能言談中肯，並養成說話負責的態度,說話用詞正確，語意清晰，內容具體，主題明確。","從國語課程中學會在討論問題或交換意見時，能清楚說出自己的意思,能和他人交換意見，口述見聞，或當眾做簡要演說。","從國語課程中學會能從言論判斷是非，並合理應對,能透過語言，表達對他人的關心,能談吐清晰，風度良好。","從國語課程中學會能表現良好的言談,他人與自己意見不同時，仍樂意與之溝通。能正確、流利而帶有感情的與人交談。","從國語課程中學會能把握說話重點，充分溝通,能抓住重點說話,能主動學習充實說話的內容。","從國語課程中學會能合適的表現語言,能針對問題，提出自己的意見或看法,能轉述問題的內容，並對不理解的問題，提出詢問。","從國語課程中學會能激發自我寫字的興趣,能激發自我寫字的興趣。","從國語課程中學會能報告正確解決問題的方法,能與人討論問題，提出解決問題的方法。","從國語課程中學會能欣賞自己的作品，並發揮想像，嘗試創作,能在寫作中，發揮豐富的想像力,能欣賞自己的作品，並嘗試創作(如童詩、童話等)。","從國語課程中學會能調整讀書方法，提升閱讀的速度和效能。能養成主動閱讀課外讀物的習慣。能調整讀書方法，提升閱讀的速度和效能","從國語課程中學會能掌握不同文體閱讀的方法,能讀出文章的抑揚頓挫與文章感情,能主動閱讀古今中外及鄉土文學作品。","從國語課程中學會能掌握文章要點，並熟習字詞句型熟習活用生字語詞的形音義，並能分辨語體文及文言文中詞語的差別。","從國語課程中學會能將閱讀材料與實際生活情境相聯結,了解教材中的不同的閱讀策略，增進閱讀的能力。","從國語課程中學會能用心精讀，記取細節，深究內容，開展思路,了解教材中不同的閱讀策略，增進閱讀的能力。","從國語課程中學會能熟練應用各種句型,能認識各種文體，並練習不同類型的寫作,能收集自己喜好的作品，並加以分類。","從國語課程中學會能共同討論閱讀的內容，並分享心得,能共同討論閱讀的內容，並分享心得,能體會出作品中對週遭人、事、物的尊重關懷。","從國語課程中學會能具備自己修改作文的能力，並主動和他人交換寫作心得,能從內容、詞句、標點方面，修改自己的作品。","從國語課程中學會能把握修辭的特性，並加以模仿及運用,寫作時能理解並模仿使用簡單的修辭技巧。","從國語課程中學會能配合閱讀教學，練習撰寫摘要、札記及讀書卡片等,能寫作慰問書信、簡單的道歉啟事，表達對他人的關懷和誠意。","從國語課程中學會能寫作遊記，記錄旅遊的所見所聞，增進認識各地風土民情的情趣。"]},{"file":"數學領域123年級.txt","subject":"數學","grades":[1,2,3],"items":["對數學和國語的表現良好，常自動學習並且練習提出問題，如果數學方面能多練習會更好","已經學會加減乘除，並會自己練習和教導其他同學，他對數學方面表現很優異","對數學加減乘除不是非常熟悉，可以再加強，其他表現不錯","對數學方面的學習，顯得很用心,尤其是加減乘除，現在的表現比以前更好","對數學很有興趣，但是國語方面還要再加強","能理解加法、減法的意義，解決生活中有關的加、減法問題，並運用計算機加以檢驗。","能透過累加活動連接倍數，理解乘法的意義並解決生活中簡單的整數倍問題","能透過具體操作，解決來自生活情境問題中已列出的數學問題。","能用不同的想法，檢驗答案的合理性,並能舉一反三的說明練習。","能察覺生活中與數學相關的情境,能察覺說明數學與其他領域之間的連結。","能用具體的方式，理解除法意義並解決生活中有關除法的問題,能在生活情境中，經驗概數的意義。","能將資料做分類與整理，並說明其理由,能報讀生活中常見的各式表格。","能了解其他領域中所用到的數學知識與方法,能察覺數學與人類文化活動相關。","能區分幾個事件發生的先後順序。","能把情境中與數學相關的資料資訊化,能把待解的問題轉化成數學的問題。","能由形體的外觀辨認出某一形體,能使用非標準或標準的名稱描述基本形體。","能把情境中與問題相關的數量形析出,能把情境中數量形之關係以數學語言來做表達。","能運用上下、左右、前後、內外等方位語詞描述兩物的相對位置。","能辨認周遭物體中的直線、平面,能辨認平面圖形的內部、外部及其輪廓線(周界)。20"]},{"file":"數學領域評語表456年級.txt","subject":"數學","grades":[4,5,6],"items":["對數學課程的表現良好，常自動學習並且和其他同學討論","對數學課程教授內容不是非常熟悉，可以再加強","從數學課程中學會能用不同的想法，檢驗答案的合理性。能知道先乘除後加減的約定，並能用來列式及簡化計算式子。能察覺簡單數列之規律。","從數學課程中學會能以個別單位的方式來描述面積、體積，並能用乘法簡化長方形面積、長方體體積之計算。","從數學課程中學會引導小朋友認識自己、認識老師與同學，產生班級認同感","從數學課程中學會延伸加、減、乘、除 與情境的意義，使能適用來解決更多的生活情境問題，並能用計算機處理不同的計算。","從數學課程中學會觀察，來表達想法與感情，並付諸實際行動","從數學課程中學會以真分數來描述單位分數內容物為多個個物的幾份，進行同分母真分數的合成、分解活動，並理解等值分數的意義。","對數學課程方面的學習，顯得很用心。尤其是上課專心且很有興趣，現在他比以前更認真","從數學課程中學會能認識各種量的普遍單位，應用在生活中的實測和估測活動，並培養出量感。","從數學課程中已經學會不少技能，並會何其他同學討論，他對數學方面表現很優異","從數學課程中學會能報讀(鐘面上的)時刻以及點算兩時刻間的時間；能理解24時制並應用在生活中。","從數學課程中學會能理解生活中，各種量的測量工具上刻度間的結構，進而對以同單位表達的量作形式計算。","從數學課程中激發小朋友學會積極參與班上事務與活動的意願。","從數學課程中學會能用時間的長短，描述一物體在固定距離內的運動速率；能用距離，描述一物體在固定時間內的運動速率。","從數學課程中學會能利用構成要素間的可能關係，描述複合形體要素間的可能關係,能利用形體的性質解決幾何問題","從數學課程中學會能辨識基本圖形間對應邊長成比例時的形狀關係。能透過實測辨識三角形、四邊形、圓的性質。能操作圖形之間的轉換組合。","從數學課程中學會能報讀生活中有序資料的統計圖表。能將有序資料整理成折線圖，並抽取折線圖中有意義的資訊加以解讀。","從數學課程中學會能使用形體的性質描述某一類形體。能指出合於所予性質的形體。從一類形體的特性中，指出那些性質也適用於另一類形體。","從數學課程中學會能運用生活經驗嘗試使用電腦軟體處理大筆資料的統計量計算，並加以應用。","從數學課程中學會能解讀各式各樣的折線圖。能利用比值和百分率的概念，報讀相關的統計圖表。","從數學課程中學會能運用直角坐標系及方位距離來標定位置。能了解平面上兩直線互相平行、垂直的概念。","從數學課程中學會能察覺簡易數量模式與數量模式之間的關係。能了解幾何量的各種表徵模式。","從數學課程中學會了解一數學問題可有不同的解法，並能嘗試不同的解法。能用電算器或電腦處理大數目或大量數字的計算。","從數學課程中學會用回應情境、設想特例、估計或不同角度等方式說明或反駁解答的合理性。能尊重他人解決數學問題的多元想法。能回應情境共同決定數學模型中的一些待定參數。","從數學課程中學會能利用數的合成分解或逆向思考解決從生活情境中列出的等式能比較生活情境中數量關係的異同及其表徵式的異同與使用時機。","從數學課程中學會能察覺數量模式與數量模式之間的關係。能做分數的四則運算。"]},{"file":"社會領域評語表34年級.txt","subject":"社會","grades":[3,4],"items":["在社會課程學會描述地方或區域的自然與人文特性,並描述不同地區居民的生活方式","在社會課程中覺察人們對地方與環境的認識與感受具有差異性。","在社會課程中覺察生活空間的形態具有地區性差異。","在社會課程中了解居住城鎮(縣市鄉鎮)的人文環境與經濟活動的歷史變遷。","在社會課程中學會調查家鄉人口的分布、組成和變遷狀況,覺察聚落的形成在於符應人類聚居生活的需求。","在社會課程中知道關懷家庭內外環境的變化與調適。","對社會課程的表現良好，常自動學習並且和其他同學討論","從社會課程中學會觀察自然與人文現象，來表達想法與感情，並付諸實際行動","對社會課程教授內容不是非常熟悉，可以再加強","對社會課程方面的學習，顯得很用心。尤其是上課專心且很有興趣，現在他比以前更認真","從社會課程中激發小朋友學會積極參與班上事務與活動的意願。","從社會課程中已經學會不少技能，並會和其他同學討論，他對社會方面表現很優異","在社會課程中能夠說出鄉土的交通狀況，並說明這些交通狀況與生活的關係。","在社會課程中學會認識居住城鎮(縣市鄉鎮)的古蹟或考古發掘，並欣賞地方民俗之美。","在社會課程中能夠說出自己的意見與其他個體、群體或媒體意見的異同。","在社會課程中能夠舉例說明在學習與工作中，可能和他人產生合作或競爭的關係。","在社會課程中能夠列舉自己對自然與超自然界中感興趣的現象。","在社會課程中從周遭生活中舉例指出不同權力關係所產生的不同效果(如形成秩序、促進效率、或傷害權益等)。","在社會課程中學會實踐個人對其所屬之群體(如家庭、同儕團體和學校班級)所擁有之權利和所負之責任。","在社會課程中能夠清楚舉例說明自己可以決定自我的發展並具有參與群體發展的權利。","在社會課程中學會辨識各種資源並說明其消失、再生或創造的情形。","在社會課程中了解並從事適當的儲蓄可調節自身的消費力。","在社會課程中舉例說明科學和技術的發展，改變了人類生活和自然環境。","在社會課程中學會說明不同的個人、群體(如性別、種族、階層等)、與文化為何應受到尊重與保護，以及如何避免偏見與歧視。","在社會課程中明白舉例說明為了生活的需要和問題的解決，人類才去從事科學和技術的發展。","在社會課程中能夠比較不同文化背景者闡釋經驗、事物和表達的方式，並能欣賞文化的多樣性。","在社會課程中學會指出自己與同儕所參與的經濟活動及其所滿足的需求與動機。","對社會課程的表現良好，常主動分享所見所聞。2930313233"]},{"file":"社會領域評語表56年級.txt","subject":"社會","grades":[5,6],"items":["在社會課程中能清楚舉例說明在民主社會中，與人相處所需的理性溝通、相互尊重與適當妥協等基本民主素養之重要性。","在社會課程中了解自己可以決定自我的發展，並且突破傳統風俗或社會制度的期待與限制。","在社會課程中分析個人特質、文化背景、社會制度以及自然環境等因素對生活空間設計和環境類型的影響。","在社會課程中學習具備生活中所需的基本法律知識。列舉我國人民受到憲法所規範的權利與義務，並學會解釋其內涵。","在社會課程中說明個體的發展與成長，會受到社區與社會等重大的影響,且了解各種角色的特徵、變遷及角色間的互動關係。","在社會課程中了解不同生活環境差異之處，並能尊重及欣賞其之間的不同特色。","對社會課程的表現良好，常自動學習並且和其他同學討論","從社會課程中學會觀察自然與人文現象，來表達想法與感情，並付諸實際行動","對社會課程教授內容不是非常熟悉，可以再加強","對社會課程方面的學習，顯得很用心。尤其是上課專心且很有興趣，現在他比以前更認真","從社會課程中激發小朋友學會積極參與班上事務與活動的意願。","從社會課程中已經學會不少技能，並會何其他同學討論，他對社會方面表現很優異","在社會課程中了解人們對地方與環境的認識與感受有所不同的原因,利用地圖、數據、坐標和其它資訊，來描述和解釋地表事象及其空間組織。","在社會課程中說明城鄉之間或區域與區域之間有交互影響和交互倚賴的關係。學會比較不同生活環境的交通運輸類型。","在社會課程中了解各地風俗民情的形成背景、傳統的節令、禮俗的意義及其在生活中的重要性。","在社會課程中探索臺灣社會制度與經濟活動的歷史變遷，並了解其價值觀念的形成。會和同學探討臺灣文化的內涵與淵源。學會了解今昔臺灣與亞洲和世界的互動關係。","在社會課程中反省自己所應具備的各種德行與道德信念。","在社會課程中說明人口空間分布的差異及人口遷移的原因和結果,描述農村與都市在景觀和功能方面的差異。","在社會課程中依自己的架構，對一組事物建立起分類和階層關係,清楚了解家庭、社會、與人類世界三個階層之間，有相似處也有不同處。","在社會課程中學會說出自己對當前生活型態的意見與選擇未來理想生活型態的理由。","在社會課程中列舉地方或區域環境變遷所引發的環境破壞，並提出可能的解決方法。","在社會課程中了解個人透過參與各行各業的經濟活動，與他人形成分工合作的關係,也會解釋自己在日常生活中各種消費選擇的原因。","在社會課程中列舉人類社會中出現過的主要宗教活動、類別及信念。學習描述人類社會中出現過的各種藝術形式，並舉例說明人類如何藉由各種藝術形式，進行美感的欣賞、溝通與表達。","在社會課程中學會說明政府有時會基於非經濟原因，去干預社會的經濟活動。透過教學了解分析產業與經濟發展宜考量本土的自然和人文特色。","在社會課程中探討人類的價值、信仰和態度如何影響科學技術的發展方向,也會舉例說明人類為何需要透過立法來管理科學和技術的應用。","在社會課程中了解投資是一種冒風險的行動，同時也是創造盈餘的機會。了解了政府有時會基於非經濟原因，去干預社會的經濟活動。","在社會課程中舉出國際間因利益競爭造成衝突、對立與結盟的例子。列舉出全球面臨與關心的課題(如環保、飢餓、犯罪、疫病、基本人權、經貿與科技研究等)，並提出問題解決的途徑。","在社會課程中闡述全球生態環境之相互關連以及如何形成一個開放系統。舉出因不同文化接觸和交流而造成衝突、合作與文化創新的例子。","在社會課程中探討科學技術的發明對人類價值、信仰和態度的影響。探討人類的價值、信仰和態度如何影響科學技術的發展方向。303132"]},{"file":"自然與生活科技領域評語表34年級.txt","subject":"自然與生活科技","grades":[3,4],"items":["從自然課程中學會察覺事物具有可辨識的特徵和屬性。","對自然課程的表現良好，常自動學習並且和其他同學討論","從自然課程中學會觀察自然與人文現象，來表達想法與感情，並付諸實際行動","對自然課程教授內容不是非常熟悉，可以再加強","對自然課程方面的學習，顯得很用心。尤其是上課專心且很有興趣，現在他比以前更認真","從自然課程中激發小朋友學會積極參與班上事務與活動的意願。","從自然課程中已經學會不少技能，並會何其他同學討論，他對自然方面表現很優異","從自然課程中學會了解在情況一樣，所得的結果未必相同，並察覺結果的原因,知道依目的不同，可作不同的分類。","從自然課程中學會能形成預測式的假設(例如這球一定跳得高，因……)能在試驗時控制變因，做定性的觀察。","從自然課程中學會由實驗的資料中整理出規則，提出結果。運用實驗結果去解釋發生的現象或推測可能發生的事。","從自然課程中學會運用感官或現成工具去度量，做量化的比較,能權宜的運用自訂的標準或自設的工具去度量。","從自然課程中學會能傾聽別人的報告，並能清楚的表達自己的意思,能由電話、報紙、圖書、網路與媒體獲得資訊。","從自然課程中學會對自然現象作有目的的偵測,運用現成的工具如溫度計、放大鏡、鏡子來幫助觀察，進行引發變因改變的探究活動，並學習安排觀測的工作流程。","從自然課程中學會實地種植一種植物，飼養一種小動物，並彼此交換經驗,藉此栽種知道植物各有其特殊的構造,學習安排日照、提供水份、溶製肥料、選擇土壤等種植的技術。","從自然課程中學會知道可用氣溫、風向、風速、降雨量來描述氣象,發現天氣會有變化,察覺水氣在天氣變化裡扮演很重要的角色。","從自然課程中學會利用折射、色散，電池、電線、燈泡、小馬達，空氣或水的流動等來設計各種玩具，在想辦法改良玩具時，研討變化的原因獲得對物質性質的了解，再藉此了解來著手改進。","從自然課程中學會認識傳播設備，如錄音、錄影設備等,認識運輸能源(如汽油)和運輸工具(如火車頭、車廂、軌道)。","從自然課程中學會知道可用驗證或試驗的方法來查核想法,察覺只要實驗的情況相同，產生的結果會很相近。","從自然課程中學會相信現象的變化，都是由某些變因的改變所促成的。","從自然課程中學會體會個人生活與科技的互動關係,認識家庭常用的產品,體會科技與家庭生活的互動關係。","從自然課程中學會相信細心的觀察和多一層的詢問，常會有許多的新發現。","從自然課程中學會了解科技在生活中的重要性,認識科技的特性。","從自然課程中學會能由探討活動獲得發現和新的認知，培養出信心及樂趣。","從自然課程中學會養成主動參與工作的習慣,養成遇到問題時，先試著確定問題性質，再加以實地處理的習慣。","從自然課程中學會利用科學知識處理問題（如由氣溫高低來考慮穿衣）,做事時，能運用科學探究的精神和方法,能安全妥善的使用日常生活中的器具。"]},{"file":"自然與生活科技領域評語表56年級.txt","subject":"自然與生活科技","grades":[5,6],"items":["從自然課程中學會引導小朋友認識自己、認識老師與同學，產生班級認同感","對自然課程的表現良好，常自動學習並且和其他同學討論","從自然課程中學會觀察自然與人文現象，來表達想法與感情，並付諸實際行動","對自然課程教授內容不是非常熟悉，可以再加強","對自然課程方面的學習，顯得很用心。尤其是上課專心且很有興趣，現在他比以前更認真","從自然課程中激發小朋友學會積極參與班上事務與活動的意願。","從自然課程中已經學會不少技能，並會何其他同學討論，他對自然方面表現很優異","從自然課程中學會實驗時觀察相關的變數，由各種變數，找出相關關係,透過由系列的相關活動，綜合說出活動的主要特徵。","從自然課程中學會能由各不同來源的資料，整理出一個整體性的看法,並且能夠辨識出資料的特徵及共通性並作解釋。","從自然課程中學會察覺一個問題或事件常可由不同的角度來觀察而看出不同的特徵。","從自然課程中學會實驗前，估量「變量」可能的大小及變化範圍由改變量與本量之比例，評估變化程度.依差異的程度，作不同的分類。。","從自然課程中學會由資料顯示的相關，推測其背後可能的因果關係由實驗的結果，獲得研判的論點。","從自然課程中學會能依規畫的實驗步驟來執行操作各種實驗。","從自然課程中學會願意與同儕相互溝通，共享活動的樂趣,傾聽別人的報告，並作適當的回應。","從自然課程中學會藉著對動物及植物的認識，自訂一些標準把動物、植物分類。","從自然課程中學會提出問題、處理問題、「學習」操控變數、觀察事象的變化並推測可能的因果關係。學習資料整理、設計表格圖表來表示資料,學習由變數間相應的情形，提出假設或做出合理的解釋。","從自然課程中學會清楚的傳述科學探究的過程和結果。願意與同儕相互溝通，共享活動的樂趣。","從自然課程中學會觀察動物形態及運動方式之特殊性及共通性。觀察動物如何保持體溫、覓食、生殖、傳遞訊息、從事社會性行為及在棲息地調適生活等生態。","從自然課程中學會認識物質的性質，探討光、溫度、和空氣對物質性質變化的影響,.探討氧及二氧化碳；氧的製造、燃燒之了解、氧化(生銹等)，二氧化碳的製造、溶於水的特性、空氣汙染等現象。","從自然課程中學到長期觀測，發現太陽升落方位(或最大高度角)在改變，夜晚同一時間四季的星象也不同，但它們有年度的變化規則,學習認識天氣圖上的高低氣壓線、鋒面,觀察(資料搜集)一個颱風的興衰。","從自然課程中學會察覺植物根莖葉花果種子各具功能,照光、溫度、溼度、土壤影響植物的生活，不同棲息地適應下來的植物也各不相同,發現植物繁殖的方法有許多種。","從自然課程中學會知道熱保溫或散熱上,由高溫往低溫傳播，傳播的方式有傳導、對流、輻射,傳播時會因材料、空間形狀而不同","從自然課程中學會藉製作樂器了解影響聲音高低的因素、音量大小、音色好壞等，知道樂音和噪音之不同。","從自然課程中學會知道溫度高低不同，使水的存在形態改變，是形成霜、露、雲、雨、雪的原因,知道生活環境中的大氣、大地與水，及它們間的交互作用。","從自然課程中學會了解社區常見的交通設施、休閒設施等科技。","從自然課程中學會能由科學性的探究活動中，了解科學知識是經過考驗的。知道有些事件(如飛碟)因採證困難，無法做科學性實驗。","從自然課程中學會相信現象的變化有其原因，要獲得什麼結果，需營造什麼變因。","從自然課程中學會了解力的大小可由形變或運動狀態改變的程度來度量。","從自然課程中學會能依據自己所理解的知識，做最佳抉擇。知道細心、切實的探討，獲得的資料才可信。","從自然課程中學會察覺在「以新觀點看舊資料」或「以新資料檢視舊理論」時，常可發現出新問題。察覺有時實驗情況雖然相同，也可能因存在著未能控制的因素之影響，使得產生的結果有差異","從自然課程中學會察覺不同的辦法，常也能做出相同的結果。相信自己常能想出好主意來完成一件事。","從自然課程中學會發現運用科學知識來作推論，可推測一些事並獲得證實。","從自然課程中學會能規畫、組織探討的活動。體會在執行的環節中，有許多關鍵性的因素需要考量。","從自然課程中學會能規畫、組織探討的活動。察覺許多巧妙的工具常是簡單科學原理的應用。","從自然課程中學會利用多種思考的方法，思索變化事物的機能和形式。認識並設計基本的造形。了解製作原型的流程。","從自然課程中學會察覺運用實驗或科學的知識，可推測「可能發生的事」把學習到的科學知識和技能應用於生活中。","從自然課程中學會能運用聯想、腦力激盪、概念圖等程序發展創意及表現自己對產品改變的想法。","從自然課程中學會相信自己常能想出好主意來完成一件事,面對問題時，能做多方面思考，提出解決方法。39"]},{"file":"生活課程評語表12年級.txt","subject":"生活課程","grades":[1,2],"items":["從生活課程中學會引導小朋友認識自己、認識老師與同學，產生班級認同感","對生活課程的表現良好，常自動學習並且和其他同學討論","從生活課程中學會觀察自然與人文現象，來表達想法與感情，並付諸實際行動","對生活課程教授內容不是非常熟悉，可以再加強","對生活課程方面的學習，顯得很用心。尤其是上課專心且很有興趣，現在他比以前更認真","從生活課程中激發小朋友學會積極參與班上事務與活動的意願。","從生活課程中已經學會不少技能，並會何其他同學討論，他對生活方面表現很優異","從生活課程中接近自然，進而學會關懷自然環保與大自然生命。","從生活課程中學會描述住家與學校附近的環境。","從生活課程中帶領小朋友從活動中快樂的學習，養成積極的學習態度，奠定良好的學習基礎","從生活課程中了解住家及學校附近環境的歷史變遷,很會描述家族歷史的經過。","從生活課程中學會辨識地點、位置、方向，並能製作或運用模型代表實物。","從生活課程中描述自己身心的變化與成長，並知道身心健康的重要。","從生活課程中了解自己在群體中可以同時扮演多種的角色,覺察自己可以決定自我的發展","從生活課程中透過演唱和欣賞兒歌、童謠，培養愛好音樂的態度。","從生活課程中學會舉例說明個人或群體為實現其目的而影響他人或其他群體的歷程。","從生活課程中會舉例說明科學和技術的發展，為自己生活的各個層面帶來新風貌","從生活課程中舉例說明自己的發展與成長所受到家庭與學校的影響。","從生活課程中會舉出重要環境問題(如空氣汙染、水汙染等)，並學會負起維護環境的態度。","從生活課程中藉由生活的經驗與體認，運用視覺藝術創作的形式，來說明表現自己的感受和想法","從生活課程中學會察覺並尊重不同文化間的歧異性。","從生活課程中學會透過人聲、身體樂器、樂器及周遭環境的聲音來體驗多樣化的音色。","從生活課程的音樂活動中，學習使用人聲、肢體動作和簡易的樂器進行創作。","從生活課程中嘗試各種媒材，引發豐富的想像力，以從事簡單藝術活動，感受創作的喜悅與樂趣。","從生活課程中與同學搭配不同之角色分工，完成以畫圖、歌唱、表演等方式所表現之團隊任務。","從生活課程中學會藉由語言、肢體動作、模仿音樂情境等方式，表現自己對音樂的感受","從生活課程中接觸各種自然事物、人造物品與藝術品，學會初步的審美經驗。","從生活課程中學習參與藝術活動，認識自己生活周遭環境的文化特質。","從生活課程中學習共同參與戲劇表演活動中，觀察、與同學合作並運用語言、肢體動作，進行表演","從生活課程中體驗大自然及周遭環境的聲音，並學會描述自己的感受。","從生活課程中試著體驗各種色彩、圖像、聲音、姿態、表情、動作的美感，並學會表達自己的感受","從生活課程中學習培養觀賞藝術活動時，懂得表現出應有的秩序與態度","從生活課程中對各類型的兒童表演活動產生興趣，並描述個人的想法。","從生活課程中學會欣賞不同族群的民歌，感受多元文化的音樂特質。","從生活課程中學習安排工作步驟,學習如何分配工作，如何與人合作完成一件事。一二年級生活評語表","從生活課程中會對情境的多樣觀察，察覺若情境相同、方法相同，得到的結果就應相似或相同。","從生活課程中能夠正確、安全、有效的使用道具，從事表演活動。","從生活課程中學會觀察周遭環境及參與藝術活動，明白了解音樂是生活的一部份。","從生活課程中透過表演，體認自我與社會、自然環境之間的互動關係。","從生活課程中運用五官觀察物體的特徵(如顏色、敲擊聲、氣味、輕重,察覺物體變化)。","從生活課程中學會運用系列的觀測資料，說出一個變動的事件(如豆子成長的過程)。","從生活課程中學會察覺事出必有因，且能感覺到它有因果關係。","從生活課程中將對情境的多樣觀察，組合說成一個有意義的事件(如風太大了葉子掉滿地)。","從生活課程中學會比較圖樣或實物中，辨識相異處，說出共同處(如兩棵樹雖大小不同，但同屬一種)。","從生活課程中學會嘗試由別人對事物特徵的描述，知曉事物,養成注意周邊訊息，作適切反應的習慣。","從生活課程中學習運用合適的語彙，來表達所觀察到的事物(例如水的冷熱用燙燙的、熱熱的、溫溫的、涼涼的、冰冰的來形容)。","從生活課程中「察覺」到每種狀態的變化常是由一些原因所促成的，並「練習」如何去操作和進行探討活動。","從生活課程中學會注意到植物生長需要土地、陽光及水份等良好的環境。","從生活課程中運用五官觀察自然現象，「察覺」各種自然現象的狀態與狀態變化，用適當的語彙來「描述」所見所聞，運用現成的表格、圖表來「表達」觀察的資料。","從生活課程中察覺動物如何覓食、吃什麼、做什麼活動，成長時身體形態的改變等。","從生活課程中選定某一（或某一類）植物和動物，作持續性的觀察並學習登錄發生的大事,察覺植物會成長，察覺不同植物各具特徵與辨認。","從生活課程中學會觀察現象的改變(如天氣變化、物體狀態的改變)，察覺現象的改變必有其原因。","從生活課程中認識與使用日常用產品(含傳播設備、交通工具、安全設備)。","從生活課程中能依照自己所觀察到的現象說出來,相信每個人只要能仔細觀察，常可有新奇的發現。","從生活課程中喜歡探討，感受發現的樂趣。喜歡將自己的構想，動手實作出來，以成品來表現","從生活課程中學會培養將自己的構想動手實作出來，以成品表現的方式","從生活課程中察覺自己對很多事務也有自己的想法，它們有時也很管用。","從生活課程中養成動手做的習慣，察覺自己也可以處理很多事。","從生活課程中喜歡探討，具求知動機,學習安排工作，有條理的做事,並會學習操作各種簡單儀器。6162636465666768"]},{"file":"藝術與人文領域評語表34年級.txt","subject":"藝術與人文","grades":[3,4],"items":["從藝術與人文中學會記錄與表現自己所見及所觸的事物與情感。","從藝術與人文中學會運用人聲、肢體動作和樂器即興創作簡單的曲調與節奏，以配合音樂或律動。","從藝術與人文中學會嘗試與探索不同的速度、音色、力度和樂句，來從事創作。","從藝術與人文中學會嘗試各種藝術創作，表達豐富的想像力與創造力。","從藝術與人文中學會欣賞各種自然物、人造物與藝術品之美。","從藝術與人文中學會實驗各種媒材與形式，了解不同媒材與技術的差異及效果，從事創作活動。","從藝術與人文中學會參與表演藝術之活動，以感知來探索某種事件，並自信的表現角色。","對藝術與人文課程的表現良好，常自動學習並且和其他同學討論","從藝術與人文課程中學會觀察自然與人文現象，來表達想法與感情，並付諸實際行動","對藝術與人文課程教授內容不是非常熟悉，可以再加強","對藝術與人文課程方面的學習，顯得很用心。尤其是上課專心且很有興趣，現在他比以前更認真","從藝術與人文課程中激發小朋友學會積極參與班上事務與活動的意願。","從藝術與人文課程中已經學會不少技能，並會何其他同學討論，他對社會方面表現很優異","從藝術與人文中學會辨識人聲、樂器及音樂要素，並描述其特質,欣賞同儕的音樂表演，表達自己感受及領會其成就。","從藝術與人文中學會在群體藝術活動中，能用寬容、友愛的肢體或圖像語言，並與同學合作規畫群體展演活動。","從藝術與人文中學會培養日常生活中聆聽音樂的興趣，並表達自己選擇音樂之原則。","從藝術與人文中學會觀賞藝術展演活動時，能表現應有的禮貌與態度，並領會他人的表現與成就。","從藝術與人文中學會相互欣賞同儕間的作品，並能描述其美感特質,樂於參觀與欣賞生活周遭環境的文化古蹟、民俗文物","從藝術與人文中學會認識鄉土音樂，並藉由演奏、演唱或欣賞的方式，表現關懷鄉土的情操。","從藝術與人文中學會樂於參與地方性藝文活動，了解自己社區、家鄉的文化內涵。","從藝術與人文中學會欣賞並分辨不同的兒童戲劇表演方式，並表達自己的觀點。","從藝術與人文中學會欣賞不同文化的音樂表達方式，了解不同文化的特質。","從藝術與人文中學會蒐集有關生活周遭鄉土文物或傳統民俗文物的藝文資料，並說出其特色。24252627282930313233"]},{"file":"藝術與人文領域評語表56年級.txt","subject":"藝術與人文","grades":[5,6],"items":["從藝術與人文中學會在表演戲劇活動中，表現積極合作態度，並表達自己的才藝潛能。","從藝術與人文中學會構思表現的主題與內容，選擇適當的媒材技法，完成有感情、經驗與思想的作品","從藝術與人文中學會比較不同文化的音樂特質。運用各種音樂相關的資訊，輔助音樂的學習與創作，並培養參與音樂活動的興趣。","從藝術與人文中學會以正確的觀念與態度，欣賞各類型的藝術展演活動。使用適當的表演藝術專門術語，描述自己的觀點。","從藝術與人文中學會探討各種不同的藝術創作方式，了解他人的作品，培養自我的思考與表達能力。","從藝術與人文中學會運用不同的音色、速度、力度和樂句，創作不同類型的音樂","從藝術與人文中學會\t透過藝術集體創作方式，表達對社區、自然環境之尊重、關懷與愛護。","對藝術與人文課程的表現良好，常自動學習並且和其他同學討論","從藝術與人文課程中學會觀察自然與人文現象，來表達想法與感情，並付諸實際行動","對藝術與人文課程教授內容不是非常熟悉，可以再加強","對藝術與人文課程方面的學習，顯得很用心。尤其是上課專心且很有興趣，現在他比以前更認真","從藝術與人文課程中激發小朋友學會積極參與班上事務與活動的意願。","從藝術與人文課程中已經學會不少技能，並會何其他同學討論，他對社會方面表現很優異","從藝術與人文中學會透過各種藝術形式，展現自己的特質，並自我評析。","從藝術與人文中學會\t透過描述、分析與討論的方式，辨認自然物、人造物與藝術品的美感特徵與視覺要素。","從藝術與人文中學會透過討論、分析、批判等方式，表達自己對樂曲的審美經驗與見解。","從藝術與人文中學會參與音樂活動，養成專注聆聽的習慣，並能表達自己的感受。","從藝術與人文中學會樂於持續參與各類型藝文活動，並養成以記錄或報告方式呈現自己的觀點和心得。分組選擇主題，探索藝術與文化活動相關的課題。","從藝術與人文中學會參與藝術活動，了解本國社會中不同的文化特質。運用多種方式蒐集有關視覺藝術之資訊，並養成習慣。","從藝術與人文中學會認識環境與生活的關係，反思環境對藝術表現的影響。使用適當的視覺藝術專門術語，審視與說明自己和他人作品的特徵與價值。","從藝術與人文中學會透過戲劇性的表演活動，模倣不同文化、社會之特色，並且尊重他人與團體倫理的概念。2223242526"]},{"file":"健康與體育領域評語表123年級.txt","subject":"健康與體育","grades":[1,2,3],"items":["從健康與體育課程中學會養成良好的健康態度和習慣。","從健康與體育課程中學會體會食物在生理及心理需求上的重要性,也養成良好的飲食習慣。","從健康與體育課程中學會了解影響飲食習慣的因素並探討環境因素影響食物種類。","從健康與體育課程中學會知道並描述對於出生、成長、老化及死亡的概念與感覺。","從健康與體育課程中學會表現出操作器材的基本動作能力,結合一系列的基本動作，表現出簡單的動作技能。","從健康與體育課程中學會觀察並比較不同人生階段的異同,並了解動作能力的發展順序。","從健康與體育課程中學會培養良好的飲食習慣,也能夠分辨食物種類，並自己選擇健康的營養餐點。","對健康與體育課程的表現良好，常自動學習並且和其他同學討論","從健康與體育課程中學會觀察檢康的表現，來表達想法與感情，並付諸實際行動","對健康與體育課程教授內容不是非常熟悉，可以再加強","對健康與體育課程方面的學習，顯得很用心,尤其是上課專心且很有興趣，現在他比以前更認真","從健康與體育課程中激發小朋友學會積極參與班上事務與活動的意願。","從健康與體育課程中已經學會不少技能，並會和其他同學討論，他對社會方面表現很優異","從健康與體育課程中學會認識各項休閒運動能積極認識並參與各種身體活動。","從健康與體育課程中學會表現簡單的全身性活動,利用身體動作以來操作設備。","從健康與體育課程中學會透過童玩、民俗活動等身體活動，了解本土文化。","從健康與體育課程中學會藉語言或動作，來表達參與身體活動的感覺,認識各項休閒運動並積極參與。","從健康與體育課程中學會思考並演練處理危險和緊急情況的方法。","從健康與體育課程中學會說明並演練預防運動傷害的方法。","從健康與體育課程中學會養成規律運動習慣，保持良好體適能。","從健康與體育課程中學會描述自已的特色，並接受自已與他人之不同。","從健康與體育課程中學會認識藥物及其對身體的影響並能正確使用。","從健康與體育課程中學會分辨日常生活情境的安全與不安全,說明並演練促進個人及他人生活安全的方法。","從健康與體育課程中學會描述自已的特色，並接受自已與他人之不同,學習如何與家人和睦相處。","從健康與體育課程中學會察覺不同親疏感的社區生活環境，與健康互動的情形。體認人類是自然環境中的一部份，並主動關心環境，以維護、促進人類的健康。","從健康與體育課程中學會說明並演練預防運動傷害的方法。","從健康與體育課程中學會分辨日常生活情境的安全與不安全,也會說明並演練促進個人及他人生活安全的方法。","從健康與體育課程中學會展示能增進人際關係、團隊表現及社區意識的行為。","從健康與體育課程中學會思考並演練處理危險和緊急情況的方法。","從健康與體育課程中學會了解並認同團體規範，從中體會並學習快樂的生活態度。","從健康與體育課程中學會認識情緒的表達及正確的宣洩方式了解並認同團體規範，從中體會並學習快樂的生活態度。32"]},{"file":"健康與體育領域評語表456年級.txt","subject":"健康與體育","grades":[4,5,6],"items":["從健康與體育課程中學會觀察社區運動環境並選擇參與活動,透過各種運動了解本土與世界文化。","從健康與體育課程中學會表現出結合系列動作技能及操作器材的能力,在活動中表現身體的協調性,了解各項運動規則，參與比賽，表現最佳運動技能","從健康與體育課程中學會了解有助發展體適能要素的活動，並積極參與,評估體適能活動的益處並參與活動以提升個人體適能。","從健康與體育課程中學會辨識影響個人成長與行為的因素。應用肢體發展之能力，從事適當的身體活動","從健康與體育課程中學會表現出對簡單動作的控制能力,在遊戲或簡單比賽中表現出使用器材的動作技巧。","從健康與體育課程中學會體認健康行為的重要性，並運用知識來選擇食物促進健康。","從健康與體育課程中學會了解不同的食物組合能提供均衡的飲食,了解營養的需要量是由年齡、性別及身體活動所決定。","對健康與體育課程的表現良好，常自動學習並且和其他同學討論","從健康與體育課程中學會觀察自然與人文現象，來表達想法與感情，並付諸實際行動","對健康與體育課程教授內容不是非常熟悉，可以再加強","對健康與體育課程方面的學習，顯得很用心。尤其是上課專心且很有興趣，現在他比以前更認真","從健康與體育課程中激發小朋友學會積極參與班上事務與活動的意願。","從健康與體育課程中已經學會不少技能，並會何其他同學討論，他對社會方面表現很優異","從健康與體育課程中學會分享並討論運動與飲食的經驗，並建立個人的健康行為。","從健康與體育課程中學會運用食品及營養標示的訊息，選擇符合營養、安全、經濟的食物。明瞭食物的保存及處理方式會影響食物的利用價值、安全性、外觀及口味。","從健康與體育課程中學會評估危險情境的可能處理方法及其結果。評估菸酒檳榔及成癮藥物對個人及他人的影響並能拒絕其危害。","從健康與體育課程中學會分析自我與他人的差異，從中學會關心自己，並建立個人價值感,了解家庭在增進個人發展與人際關係上的重要性。","從健康與體育課程中學會覺察生活環境中的潛在危機並尋求協助。判斷影響個人及他人安全的因素並能進行改善。","從健康與體育課程中學會調查、分析生活周遭環境問題與人體健康的關係。參與社區中環保活動或環保計畫，並分享其獲致的成果。","從健康與體育課程中學會表現預防疾病的正向行為與活動，以增進身體的安適。討論社會文化因素對健康與運動的服務及產品選擇之影響。從健康與體育課程中學會。","從健康與體育課程中學會學習有效的溝通技巧與理性的情緒表達，認識壓力。了解並培養健全的生活態度。2223"]},{"file":"綜合活動評語表12年級.txt","subject":"綜合活動","grades":[1,2],"items":["從綜合活動中學會整理自己的生活空間，並說明如何安排空間,知道愛護環境與自己的關係。","從綜合活動中學會經常保持個人整潔，並維護班級與學校共同的秩序與整潔。","從綜合活動中學會蒐集並分享各類休閒生活的資料,並認識欣賞周遭環境。","從綜合活動中學會描述自己及與自己相關的人事物,說出自己在家庭與班級中的角色。","從綜合活動中學會體會團隊合作的重要性，並能關懷團隊的成員。","對綜合活動的表現良好，常自動學習並且和其他同學討論","從綜合活動中學會觀察健康的表現，來表達想法與感情，並付諸實際行動","對綜合活動教授內容不是非常熟悉，可以再加強","對綜合活動方面的學習，顯得很用心,尤其是上課專心且很有興趣，現在他比以前更認真","從綜合活動中激發小朋友學會積極參與班上事務與活動的意願。","從綜合活動中已經學會不少技能，並會和其他同學討論，他在學習表現很優異","從綜合活動中學會觀察住家和學校週遭環境，並知道保護自己的方法。","從綜合活動中學會分享自己如何安排時間、金錢及個人生活的經驗。","從綜合活動中學會舉例說明自己參與的團體，並分享在團體中與他人相處的經驗。15"]},{"file":"綜合活動評語表3年級.txt","subject":"綜合活動","grades":[3],"items":["從綜合活動中學會辨識各種人為的危險情境，並學會自我保護的方法。","從綜合活動中學會了解自己在各種情境中可能的反應，並學習抗拒誘惑,也會說明保護及改善環境的活動內容。","從綜合活動中學會欣賞與表現自己的長處，並接納自己,積極參與各式各類的活動，探索自己的興趣與專長。","從綜合活動中學會做好日常保健，實踐個人生活所需的技能及一般禮儀。","從綜合活動中學會操作一般的家庭工具及家電用品，參與家庭生活並增進與家人互動品質。","對綜合活動的表現良好，常自動學習並且和其他同學討論","從綜合活動中學會觀察等表現，來表達想法與感情，並付諸實際行動","對綜合活動教授內容不是非常熟悉，可以再加強","對綜合活動方面的學習，顯得很用心,尤其是上課專心且很有興趣，現在他比以前更認真","從綜合活動中激發小朋友學會積極參與班上事務與活動的意願。","從綜合活動中已經學會不少技能，並會和其他同學討論，他在學習表現很優異","從綜合活動中學會參與社會服務活動，並分享服務的心得,認識鄰近機構，並了解社會資源對日常生活的重要性。","從綜合活動中學會參與各式各類的活動，探索自己的興趣與專長,舉例說明兩性的異同，並欣賞其差異。","從綜合活動中學會了解空間的妥善運用可以減低危險的發生。15"]},{"file":"綜合活動評語表4年級.txt","subject":"綜合活動","grades":[4],"items":["從綜合活動中學會辨識各種人為的危險情境，並學會自我保護的方法。","從綜合活動中學會了解自己在各種情境中可能的反應，並學習抗拒誘惑,也會說明保護及改善環境的活動內容。","從綜合活動中學會欣賞與表現自己的長處，並接納自己,積極參與各式各類的活動，探索自己的興趣與專長。","從綜合活動中學會做好日常保健，實踐個人生活所需的技能及一般禮儀。","從綜合活動中學會操作一般的家庭工具及家電用品，參與家庭生活並增進與家人互動品質。","對綜合活動的表現良好，常自動學習並且和其他同學討論","從綜合活動中學會觀察等表現，來表達想法與感情，並付諸實際行動","對綜合活動教授內容不是非常熟悉，可以再加強","對綜合活動方面的學習，顯得很用心,尤其是上課專心且很有興趣，現在他比以前更認真","從綜合活動中激發小朋友學會積極參與班上事務與活動的意願。","從綜合活動中已經學會不少技能，並會和其他同學討論，他在學習表現很優異","從綜合活動中學會參與社會服務活動，並分享服務的心得,認識鄰近機構，並了解社會資源對日常生活的重要性。","從綜合活動中學會參與各式各類的活動，探索自己的興趣與專長,舉例說明兩性的異同，並欣賞其差異。","從綜合活動中學會了解空間的妥善運用可以減低危險的發生。15"]},{"file":"綜合活動評語表56年級.txt","subject":"綜合活動","grades":[5,6],"items":["從綜合活動中學會在日常生活中，持續發展自己的興趣與專長。","從綜合活動中學會了解學習與研究的方法，並實際應用於生活中。","從綜合活動中學會欣賞並接納他人。尊重與關懷不同的族群。","從綜合活動中學會舉例說明台灣社會中的各種文化活動，並分享自己參與這類活動的體驗。","對綜合活動的表現良好，常自動學習並且和其他同學討論","從綜合活動中學會觀察等表現，來表達想法與感情，並付諸實際行動","對綜合活動教授內容不是非常熟悉，可以再加強","對綜合活動方面的學習，顯得很用心,尤其是上課專心且很有興趣，現在他比以前更認真","從綜合活動中激發小朋友學會積極參與班上事務與活動的意願。","從綜合活動中已經學會不少技能，並會和其他同學討論，他在學習表現很優異","從綜合活動中學會參與社會服務活動，並分享服務的心得,認識鄰近機構，並了解社會資源對日常生活的重要性。","從綜合活動中學會參與各式各類的活動，探索自己的興趣與專長,舉例說明兩性的異同，並欣賞其差異。","從綜合活動中學會了解空間的妥善運用可以減低危險的發生。","從綜合活動中學會參與家事，分享維持家庭生活的經驗。","從綜合活動中學會觀察野外生活中自然現象的變化。規畫改善自己的生活所需的策略與行動。","從綜合活動中學會認識參與團體自治活動應具備的知能，並評估自己的能力。","從綜合活動中學會體會參與社會服務的意義。熟悉各種社會資源及支援系統，並幫助自己及他人","從綜合活動中學會認識不同的文化，並分享自己對多元文化的體驗。","從綜合活動中學會認識各種災害及危險情境，並實際演練如何應對。探討環境的改變與破壞可能帶來的危險，討論如何保護或改善環境。20"]}],"personality":["個性單純溫和有禮，做事認真負責反應敏捷。每日自動幫助老師整理教具，從不懈怠，勤勞精神，令老師感動。","個性單純開朗，與同學互動良好，活潑好動，每天快樂上學，課業學習不夠細心，可以多加自我訓練。","個性溫和，喜愛看課外書，好奇心重，勇於嘗試。天真率直，勤於發問，學業突飛猛進，願能持之以恆。","個性溫和有禮，做事認真負責，樂於助人，是老師心中的好學生，期待課業上更懂得如何學習與精進。","資質佳，做事與作業皆認真盡責。思想與行為浩然正直，人緣好，是個令人喜愛的好學生。期待身體更加茁壯健康。","個性溫和有禮，做事認真負責，與同學互動良好，自有個人學習的一套方法，令人稱讚，是老師心中的好學生。","做事有熱忱且責任心重，再辛苦也從不抱怨。自我期許高，有個人見解，是老師心中的好學生。","個性活潑好動，與同學互動良好，對於公益事項相當熱心，且能友愛同學。","個性活潑、點子多，喜歡與同學聊天、開玩笑，做事認真負責，有個人主見，頭腦聰明，反應快，期待課業更上一層樓。","「一分耕耘，一分收穫」，好好的努力，往後必定能有好的表現。，做事認真負責，與同學互動良好。","秉性忠厚，聰明天真，待人彬彬有禮，做事有條理，熱心服務精神可嘉，對老師交待之事能即時做到，是個有責任的好學生","個性溫和有禮，與同學互動良好，聰明、學習態度認真，待人有禮。","個性溫和，聰明能幹，是老師的好幫手，領悟力、學習能力均強，記性好，能明白表達意見。","個性溫和有禮，常口說好話，令老師開心，做事認真負責，主動學習態度佳，建議寫字字體工整縮小。","個性溫和有禮，做事認真負責，資質好，學習佳，寫字漂亮，是老師心目中品學兼優的好學生。","聰明可愛，能歌善舞，喜歡繪畫剪貼，能獨創一格，是個能幹的快樂小天使。","性情善良溫和、愛清潔、守規矩、勤勉向學、富有同情心，生活習慣頗佳，是個乖孩子。","個性溫和有禮貌，人緣好，做事認真負責，努力學習態度佳，是老師心中品學兼優的好學生。","領悟力強，說話及動作較含蓄，玩耍時能遵守規則，是個好學生。","個性溫柔婉約，做事認真負責，學習認真，喜歡聽故事，能控制自己的好惡，不亂發脾氣","語文表達能力強，個性坦誠、直爽、逢人笑咪咪，有禮貌，能友愛同伴，學習表現有進步。","聰明清秀，資質敏慧，性情溫和善良，平易近人，不與人爭執，勤勉於學，是個惹人喜愛的好孩子。","做事認真負責，樂於幫助同學，是老師的左右手，資質好，課業精進，也是老師心中品學兼優的好學生。","性情善良溫和、愛清潔、守規矩、勤勉向學、富有同情心，生活習慣頗佳，是個乖孩子。","善良、誠實文靜的乖寶寶，做事細心，有禮貌，雖在團體中表現較內向，但遊戲、唱遊時表現的活潑可愛。","文靜中帶著有些剛強的個性，且活潑大方，團體適應能力強，具有榮譽感。","個性溫柔婉約，做事認真負責，喜歡閱讀，主動學習態度佳，是個有行動力有主見的人，也是老師心中的好學生。","活潑、開朗的好孩子，學習態度活潑，能適時發言、發問，表達自己的意見，想像力豐富，好奇心強 .活潑、開朗，有很強的表現慾，自尊心重，熱心服務，待人有禮，每一件事都會盡力去做好。"],"big5Files":["國語領域123年級.txt","國語領域456年級.txt","數學領域123年級.txt","數學領域評語表456年級.txt","社會領域評語表34年級.txt","社會領域評語表56年級.txt","自然與生活科技領域評語表34年級.txt","自然與生活科技領域評語表56年級.txt","生活課程評語表12年級.txt","藝術與人文領域評語表34年級.txt","藝術與人文領域評語表56年級.txt","健康與體育領域評語表123年級.txt","健康與體育領域評語表456年級.txt","綜合活動評語表12年級.txt","綜合活動評語表3年級.txt","綜合活動評語表4年級.txt","綜合活動評語表56年級.txt"],"packages":{"comments":{"zip":"松山國小研習/技能包/write-term-comments.zip","size":164087,"files":[["SKILL.md",4418],["references/senior_elementary_comments_db.md",28836],["references/1118.pdf",159291]]},"exam":{"zip":"松山國小研習/技能包/make-social-exams.zip","size":5371682,"files":[["SKILL.md",7308],["references/01_joint_exam_u3_u4_teacher.pdf",520569],["references/02_worksheet_u3_2_economic_dev_teacher.pdf",503967],["references/03_final_exam_A_u3_u4_teacher.pdf",300300],["references/04_worksheet_u4_3_population_teacher.pdf",394962],["references/05_final_exam_B_u3_u4_teacher.pdf",328766],["references/07_workbook_u3_1_student.pdf",2298988],["references/09_charging_station_u3_1_hsuehshan_teacher.pdf",377460],["references/10_quiz_u3_1_no06_teacher.pdf",143778],["references/11_quiz_u3_2_no07_teacher.pdf",140872],["references/12_quiz_u4_1_no08_teacher.pdf",143918],["references/13_quiz_u4_2_no09_teacher.pdf",154324],["references/14_quiz_u4_3_no10_teacher.pdf",144954],["references/15_charging_station_u4_3_national_park_teacher.pdf",364919]],"map":[["01_joint_exam_u3_u4_teacher.pdf","02_國小社會6上共同命題_第03單元至第04單元_(教).pdf"],["02_worksheet_u3_2_economic_dev_teacher.pdf","03_國小社會6上素養學習單_3-2_臺灣經濟發展的過程(教).pdf"],["03_final_exam_A_u3_u4_teacher.pdf","03_國小社會6上期末考A卷_第03單元至第04單元_(教).pdf"],["04_worksheet_u4_3_population_teacher.pdf","04_國小社會6上素養學習單_4-3_都市與鄉村的人口移動(教).pdf"],["05_final_exam_B_u3_u4_teacher.pdf","04_國小社會6上期末考B卷_第03單元至第04單元_(教).pdf"],["07_workbook_u3_1_student.pdf","06_國小社會6上習作_3-1_(學).pdf"],["09_charging_station_u3_1_hsuehshan_teacher.pdf","06_國小社會6上課本社會充電站_3-1_雪山隧道－宜蘭的美麗與哀愁(教).pdf"],["10_quiz_u3_1_no06_teacher.pdf","06_國小社會6上隨堂練習單_3-1_第06回(教).pdf"],["11_quiz_u3_2_no07_teacher.pdf","07_國小社會6上隨堂練習單_3-2_第07回(教).pdf"],["12_quiz_u4_1_no08_teacher.pdf","08_國小社會6上隨堂練習單_4-1_第08回(教).pdf"],["13_quiz_u4_2_no09_teacher.pdf","09_國小社會6上隨堂練習單_4-2_第09回(教).pdf"],["14_quiz_u4_3_no10_teacher.pdf","10_國小社會6上隨堂練習單_4-3_第10回(教).pdf"],["15_charging_station_u4_3_national_park_teacher.pdf","07_國小社會6上課本社會充電站_4-3_國家公園和城鄉永續發展有什麼關係？(教).pdf"]],"tooBig":[["06_teacher_manual_u3_1.pdf","06_國小社會6上教冊(教學篇)_3-1_(教).pdf",30972231],["08_textbook_u3_1_student.pdf","06_國小社會6上課本_3-1_(學).pdf",23013894]]}},"examDb":[["02_國小社會6上共同命題_第03單元至第04單元_(教).pdf",520569],["03_國小社會6上期末考A卷_第03單元至第04單元_(教).pdf",300300],["03_國小社會6上素養學習單_3-2_臺灣經濟發展的過程(教).pdf",503967],["04_國小社會6上期末考B卷_第03單元至第04單元_(教).pdf",328766],["04_國小社會6上素養學習單_4-3_都市與鄉村的人口移動(教).pdf",394962],["06_國小社會6上教冊(教學篇)_3-1_(教).pdf",30972231],["06_國小社會6上習作_3-1_(學).pdf",2298988],["06_國小社會6上課本_3-1_(學).pdf",23013894],["06_國小社會6上課本社會充電站_3-1_雪山隧道－宜蘭的美麗與哀愁(教).pdf",377460],["06_國小社會6上隨堂練習單_3-1_第06回(教).pdf",143778],["07_國小社會6上教冊(教學篇)_3-2_(教).pdf",12491446],["07_國小社會6上習作_3-2_(學).pdf",1096385],["07_國小社會6上課本_3-2_(學).pdf",6124984],["07_國小社會6上課本社會充電站_4-3_國家公園和城鄉永續發展有什麼關係？(教).pdf",364919],["07_國小社會6上隨堂練習單_3-2_第07回(教).pdf",140872],["08_國小社會6上教冊(教學篇)_4-1_(教).pdf",9108467],["08_國小社會6上習作_4-1_(學).pdf",11976398],["08_國小社會6上課本_4-1_(學).pdf",5738823],["08_國小社會6上隨堂練習單_4-1_第08回(教).pdf",143918],["09_國小社會6上教冊(教學篇)_4-2_(教).pdf",13283470],["09_國小社會6上習作_4-2_(學).pdf",2072065],["09_國小社會6上課本_4-2_(學).pdf",6996889],["09_國小社會6上隨堂練習單_4-2_第09回(教).pdf",154324],["10_國小社會6上教冊(教學篇)_4-3_(教).pdf",12557755],["10_國小社會6上習作_4-3_(學).pdf",1606437],["10_國小社會6上課本_4-3_(學).pdf",6575900],["10_國小社會6上隨堂練習單_4-3_第10回(教).pdf",144954],["15_國小社會6上學習單_3-1_美援足跡(教).pdf",2086611],["16_國小社會6上學習單_3-1_臺灣歷史人物故事孫運璿(教).pdf",409673],["17_國小社會6上學習單_3-1_雪山隧道的祕密(教).pdf",326669],["18_國小社會6上學習單_3-1_社區小偵探(教).pdf",300482],["19_國小社會6上學習單_3-1_我夢想的社區(教).pdf",292555],["20_國小社會6上學習單_3-1_筆記摘要策略學習法營隊歌(教).pdf",445703],["21_國小社會6上學習單_3-2_戰後臺灣的經濟發展(教).pdf",398320],["22_國小社會6上學習單_3-2_經濟調查特派員(教).pdf",324469],["23_國小社會6上學習單_3-2_製造地大搜查(教).pdf",302657],["24_國小社會6上學習單_3-2_臺灣歷史人物故事張忠謀(教).pdf",369534],["25_國小社會6上學習單_4-1_人口遷徙面面觀(教).pdf",312459],["26_國小社會6上學習單_4-1_人往哪裡去(教).pdf",335557],["27_國小社會6上學習單_4-2_南來北往小達人(教).pdf",322439],["28_國小社會6上學習單_4-3_家鄉的社會住宅(教).pdf",348977],["題本列印.pdf",10399097]],"commentDbFiles":17}</script>
+<script>
+(function () {
+  "use strict";
+  var VERSION = "1.1.0";
+  var D = JSON.parse(document.getElementById("ss-data").textContent);
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function mb(n) { return (n / 1048576).toFixed(n < 1048576 ? 2 : 1); }
+  function kb(n) { return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + " KB" : mb(n) + " MB"; }
+  function copyText(text, statusEl, msg) {
+    function done(t) { statusEl.textContent = t; setTimeout(function () { if (statusEl.textContent === t) statusEl.textContent = ""; }, 2500); }
+    try { navigator.clipboard.writeText(text).then(function () { done(msg || "已複製"); }, function () { done("複製失敗，請直接選取文字"); }); }
+    catch (e) { done("複製失敗，請直接選取文字"); }
+  }
+  var NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+  function checkName(n) {
+    if (!n) return ["bad", "請填技能名稱"];
+    if (!NAME_RE.test(n)) return ["bad", "只能用英文小寫、數字和連字號（-），不能有空白、底線或中文"];
+    if (n.length > 64) return ["warn", "名稱太長，建議 64 字以內"];
+    return ["ok", "格式正確，呼叫時輸入 @" + n];
+  }
+  function setHint(el, r) { el.className = "hint " + r[0]; el.textContent = r[1]; }
+
+  /* ---------- 分頁與字體 ---------- */
+  var views = Array.prototype.slice.call(document.querySelectorAll(".vtab"));
+  function showView(id) {
+    views.forEach(function (b) {
+      var on = b.dataset.view === id;
+      b.setAttribute("aria-selected", on);
+      $("view-" + b.dataset.view).hidden = !on;
+    });
+    try { localStorage.setItem("ss-view", id); } catch (e) {}
+    window.scrollTo({ top: 0 });
+  }
+  views.forEach(function (b) { b.addEventListener("click", function () { showView(b.dataset.view); }); });
+  try { var sv = localStorage.getItem("ss-view"); if (sv && $("view-" + sv)) showView(sv); } catch (e) {}
+  $("btn-font").addEventListener("click", function () {
+    var big = document.documentElement.dataset.font !== "large";
+    if (big) document.documentElement.dataset.font = "large"; else delete document.documentElement.dataset.font;
+    this.textContent = "字體：" + (big ? "放大" : "標準"); this.setAttribute("aria-pressed", big);
+  });
+  function pickGroup(groupId, attr, onPick) {
+    var btns = Array.prototype.slice.call($(groupId).querySelectorAll("[data-" + attr + "]"));
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        btns.forEach(function (x) { x.setAttribute("aria-pressed", x === b); });
+        onPick(b.dataset[attr]);
+      });
+    });
+  }
+
+  /* ---------- 範例技能包下載 ---------- */
+  $("sample-dl").innerHTML = [["comments", "評語技能（write-term-comments）"], ["exam", "命題技能（make-social-exams）"]].map(function (r) {
+    var p = D.packages[r[0]];
+    return '<a class="btn small" href="' + esc(p.zip) + '" download>' + r[1] + '・' + kb(p.size) + '</a>';
+  }).join("");
+
+  /* ---------- 常見錯誤：自我檢查清單 ---------- */
+  var mk = Array.prototype.slice.call($("mk-list").querySelectorAll("input"));
+  function mkCount() { var n = mk.filter(function (x) { return x.checked; }).length; $("mk-count").textContent = "（" + n + " / " + mk.length + "）"; }
+  mk.forEach(function (x) { x.addEventListener("change", mkCount); }); mkCount();
+
+  /* ---------- ZIP（寫：不壓縮；讀：支援不壓縮與 deflate） ---------- */
+  function crc32(bytes) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) { c ^= bytes[i]; for (var k = 0; k < 8; k++) c = (c >>> 1) ^ (0xEDB88320 & (-(c & 1))); }
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function makeZip(entries) {
+    var enc = new TextEncoder(), locals = [], centrals = [], offset = 0;
+    entries.forEach(function (ent) {
+      var nb = enc.encode(ent.name), db = typeof ent.content === "string" ? enc.encode(ent.content) : ent.content, crc = crc32(db);
+      var lh = new Uint8Array(30 + nb.length), lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true); lv.setUint16(12, 0x5421, true);
+      lv.setUint32(14, crc, true); lv.setUint32(18, db.length, true); lv.setUint32(22, db.length, true); lv.setUint16(26, nb.length, true);
+      lh.set(nb, 30); locals.push(lh, db);
+      var ch = new Uint8Array(46 + nb.length), cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true); cv.setUint16(14, 0x5421, true);
+      cv.setUint32(16, crc, true); cv.setUint32(20, db.length, true); cv.setUint32(24, db.length, true); cv.setUint16(28, nb.length, true); cv.setUint32(42, offset, true);
+      ch.set(nb, 46); centrals.push(ch); offset += lh.length + db.length;
+    });
+    var cd = centrals.reduce(function (s, a) { return s + a.length; }, 0), eo = new Uint8Array(22), ev = new DataView(eo.buffer);
+    ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true); ev.setUint32(12, cd, true); ev.setUint32(16, offset, true);
+    return new Blob(locals.concat(centrals, [eo]), { type: "application/zip" });
+  }
+  function download(name, blob) {
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+  function decodeName(bytes, utf8) {
+    if (utf8) return new TextDecoder("utf-8").decode(bytes);
+    try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch (e) { return new TextDecoder("big5").decode(bytes); }
+  }
+  async function readZip(buf) {
+    var u = new Uint8Array(buf), v = new DataView(buf), eocd = -1;
+    for (var i = u.length - 22; i >= Math.max(0, u.length - 65557); i--) if (v.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) throw new Error("這不是 .zip 檔，或檔案壞掉了");
+    var count = v.getUint16(eocd + 10, true), p = v.getUint32(eocd + 16, true), files = [];
+    for (var n = 0; n < count; n++) {
+      if (v.getUint32(p, true) !== 0x02014b50) throw new Error("zip 目錄讀取失敗");
+      var flag = v.getUint16(p + 8, true), method = v.getUint16(p + 10, true), csize = v.getUint32(p + 20, true), usize = v.getUint32(p + 24, true);
+      var nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), lo = v.getUint32(p + 42, true);
+      var name = decodeName(u.subarray(p + 46, p + 46 + nl), flag & 0x800);
+      var ds = lo + 30 + v.getUint16(lo + 26, true) + v.getUint16(lo + 28, true);
+      files.push({ name: name, method: method, size: usize, utf8flag: !!(flag & 0x800), raw: u.subarray(ds, ds + csize) });
+      p += 46 + nl + xl + cl;
+    }
+    for (var f = 0; f < files.length; f++) {
+      var x = files[f];
+      if (x.name.endsWith("/")) continue;
+      if (x.method === 0) x.data = x.raw;
+      else if (x.method === 8 && typeof DecompressionStream === "function") {
+        var ab = await new Response(new Blob([x.raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer();
+        x.data = new Uint8Array(ab);
+      } else x.data = null;
+    }
+    return files.filter(function (x) { return !x.name.endsWith("/"); });
+  }
+  function decodeText(bytes) {
+    try { return { text: new TextDecoder("utf-8", { fatal: true }).decode(bytes), enc: "UTF-8" }; }
+    catch (e) { return { text: new TextDecoder("big5").decode(bytes), enc: "Big5" }; }
+  }
+  function isAscii(s) { return /^[\x20-\x7e]*$/.test(s); }
+
+  /* ---------- 動手做：評語 ---------- */
+  var BANDS = { low: { g: [1, 2], name: "低年級（一、二年級，約 7～8 歲）", focus: "生活常規、學習習慣的建立、與同學友善相處、表達與發問的勇氣", tone: "語氣溫暖親切，可以多一點鼓勵，但不要整段都是疊字" },
+    mid: { g: [3, 4], name: "中年級（三、四年級，約 9～10 歲）", focus: "學習方法與專注、責任感、團體合作、閱讀與表達能力的進步", tone: "語氣溫暖、具體，肯定努力的過程" },
+    high: { g: [5, 6], name: "高年級（五、六年級，約 11～12 歲）", focus: "自主學習習慣、邏輯思辨、同儕溝通合作、情緒自我覺察、班級自治與責任感，以及升學銜接的成長期許", tone: "展現對高年級學生的尊重與期許，語氣真誠平實，避免過於幼齡化的疊字或哄勸語氣" } };
+  var BAND_TXT = { low: "低年級", mid: "中年級", high: "高年級" };
+  var SUBJ_SHORT = { "自然與生活科技": "自然", "藝術與人文": "藝術", "健康與體育": "健體", "綜合活動": "綜合", "生活課程": "生活" };
+  function dbFor(band) { var g = BANDS[band].g; return D.commentDb.filter(function (d) { return d.grades.some(function (x) { return g.indexOf(x) >= 0; }); }); }
+  function renderSubjects() {
+    var list = dbFor($("c-band").value);
+    $("c-subjects").innerHTML = list.map(function (d, i) {
+      return '<label class="check"><input type="checkbox" data-i="' + i + '" checked> ' + esc(SUBJ_SHORT[d.subject] || d.subject) + ' <small>' + d.grades.join("") + '年級・' + d.items.length + '句</small></label>';
+    }).join("");
+    $("c-subjects").querySelectorAll("input").forEach(function (x) { x.addEventListener("change", buildC); });
+  }
+  function cState() {
+    var band = $("c-band").value, list = dbFor(band);
+    var picked = Array.prototype.slice.call($("c-subjects").querySelectorAll("input:checked")).map(function (x) { return list[+x.dataset.i]; });
+    return { name: $("c-name").value.trim(), band: band, call: $("c-call").value, min: +$("c-min").value || 80, max: +$("c-max").value || 120,
+      picked: picked, pers: $("c-personality").checked, ex: $("c-examples").checked, mine: $("c-mine").value.trim() };
+  }
+  function cFiles(s) {
+    var files = [];
+    if (s.picked.length) {
+      var L = ["# 國小評語資料庫（" + BAND_TXT[s.band] + "各領域）", "", "來源：研習提供的「各領域評語」文字檔（原檔為 Big5 編碼，已轉成 UTF-8）。", "這些是**參考句型**，不是任何學生的事實；寫評語時只能用老師提供的學生特質。", ""];
+      s.picked.forEach(function (d) { L.push("## " + d.subject + "（" + d.grades.join("、") + " 年級）", ""); d.items.forEach(function (t, i) { L.push((i + 1) + ". " + t); }); L.push(""); });
+      files.push({ name: "references/comments_db.md", content: L.join("\n").replace(/\s+$/, "") + "\n", use: "描寫各領域學科表現時參考" });
+    }
+    if (s.pers) {
+      var P = ["# 個性與生活表現評語範例", "", "來源：研習提供的 1118.pdf（轉成文字）。部分句子偏低年級，使用時依年段調整語氣。", ""];
+      D.personality.forEach(function (t) { P.push("- " + t); });
+      files.push({ name: "references/personality_comments.md", content: P.join("\n") + "\n", use: "描寫個性與生活表現時參考" + (s.band === "high" ? "（偏低年級的句子要調整語氣）" : "") });
+    }
+    return files;
+  }
+  function buildCText(s, files) {
+    var b = BANDS[s.band], mid = Math.round((s.min + s.max) / 2), L = [];
+    L.push("---", "name: " + (s.name || "write-term-comments"),
+      "description: 協助老師撰寫國小" + BAND_TXT[s.band] + "學童的學期評語。使用時機：使用者要求寫評語、期末評語、提及「評語」，或提供學生座號並描述學生的學科表現、性格特質與在校表現，請你寫評語時。", "---", "");
+    L.push("# 學生學期評語（" + (s.name || "write-term-comments") + "）", "", "協助老師為**國小" + b.name + "**學童撰寫正向、具體且符合年齡發展特質的學期評語。", "");
+    L.push("## When to Use", "", "- 當使用者需要撰寫學生的學期評語或期末評語時。", "- 觸發關鍵字包含「評語」。", "- 當使用者提供學生座號，並描述學生的學科表現、性格特質或在校表現時。", "- 只是一般聊天提到某位學生、但沒有要寫評語時，**不要**自動產出評語。", "");
+    L.push("## Target Audience", "", "- **預設對象為國小" + b.name + "**：觀察視角著重於" + b.focus + "（除非使用者另有指定其他年級）。", "");
+    L.push("## Steps", "", "1. 確認使用者是否有提供學生的個人特質、學科表現、人際互動或本學期具體事蹟。若資訊不足，可簡短詢問。");
+    if (files.length) {
+      L.push("2. 參考評語資料庫：");
+      files.forEach(function (f) { L.push("   - `" + f.name + "`：" + f.use + "。"); });
+    } else L.push("2. 依照下方條件與範例撰寫（本技能沒有附評語資料庫）。");
+    L.push("3. 根據學生特質撰寫專屬評語，**必須嚴格遵守以下條件**：",
+      "   - **符合年段特質**：" + b.tone + "。",
+      "   - **正向表述**：以鼓勵為主。若是需要改進的缺點，請轉換為「期許／若能……就更好了」的正面語句。",
+      "   - **質性描述**：具體寫出學生的行為或特質，讓家長與學生感受到老師的用心，避免僅使用空泛的成語。",
+      "   - **字數限制**：評語總字數控制在 **" + mid + " 字左右**（介於 **" + s.min + " 字至 " + s.max + " 字**之間）。");
+    if (s.call) L.push("   - **稱呼**：評語中稱呼學生為「" + s.call + "」。");
+    if (s.mine) L.push("   - **文筆**：用詞可以參考資料庫，但語氣、句子長短和常用句型要模仿下方「老師的評語範例」，讓評語讀起來像老師本人寫的。");
+    L.push("4. 一次有多位學生時，用表格呈現：座號、評語、字數。", "");
+    if (s.ex) {
+      L.push("## Examples", "", "### 範例 1：學業表現優異，但情緒較衝動、言語易與人衝突", "", "- **學生特質**：成績表現優良，尤其數學課表現突出，但是性格衝動容易與人衝突，經常對同儕師長言語不遜。", "- **參考評語**：",
+        "  > 學習能力出眾，各科成績優異，尤其在數學課堂上展現出敏銳的邏輯思維與解題潛力，表現十分亮眼。若能在與師長、同學互動時多一分冷靜與耐心，學習用更溫和的言語表達想法、傾聽他人，相信你在人際相處上也會同樣出色！", "",
+        "### 範例 2：資質聰穎、品行良好，但學習動力較弱", "", "- **學生特質**：資質聰明、沒有任何偏差行為，但較不用功、學習動力較差，以致成績表現不理想。", "- **參考評語**：",
+        "  > 在校表現乖巧守規矩，品行良好，且頭腦靈活、理解力佳，具備良好的學習潛質。若能為自己設定明確的學習目標，提升主動向學的動力，並將聰明才智轉化為平日複習與課業上的持續努力，相信成績一定能有亮眼的突破！", "");
+    }
+    if (s.mine) { L.push("## 老師的評語範例", "", "下面是老師過去寫的評語，請模仿它們的語氣與句型：", ""); s.mine.split(/\n+/).forEach(function (t) { t = t.trim(); if (t) L.push("> " + t, ""); }); }
+    L.push("## Gotchas", "", "- 字數維持在 " + s.min + "～" + s.max + " 字，送出前請務必檢查字數。", "- 避免嚴厲的負面指責，永遠保持溫和與期許的語氣。",
+      "- 只使用老師提供的特質與事蹟，**不可自行編造**學生沒有的表現；資料庫的句子是「參考句型」，不是這位學生的事實。",
+      "- 評語中不可出現學生全名、學號或家庭隱私；老師用座號或「○○」代替時，照樣保留。");
+    if (files.length) { L.push("", "## 參考檔案（需要時才開啟）", ""); files.forEach(function (f) { L.push("- `" + f.name + "`：" + f.use); }); }
+    return L.join("\n") + "\n";
+  }
+  function checksFor(md, files, nameRes) {
+    var out = [];
+    out.push([nameRes[0], "名稱：" + nameRes[1]]);
+    var desc = (md.match(/^description:\s*(.*)$/m) || [])[1] || "";
+    out.push([/使用時機：/.test(desc) ? "ok" : "warn", "說明欄" + (/使用時機：/.test(desc) ? "有寫「使用時機：」" : "建議寫出「使用時機：」")]);
+    out.push([desc.length <= 1024 ? "ok" : "bad", "說明欄 " + desc.length + " 字（上限 1,024）"]);
+    var refs = (md.match(/`((?:references|assets)\/[^`*]+?)`/g) || []).map(function (x) { return x.slice(1, -1); });
+    var have = files.map(function (f) { return f.name; }), miss = refs.filter(function (r, i) { return refs.indexOf(r) === i && have.indexOf(r) < 0; });
+    var unused = have.filter(function (h) { return refs.indexOf(h) < 0; });
+    out.push([miss.length ? "bad" : "ok", miss.length ? "SKILL.md 提到但沒附的檔案：" + miss.join("、") : "SKILL.md 提到的檔案都在技能包裡（" + have.length + " 個）"]);
+    if (unused.length) out.push(["warn", "有附但 SKILL.md 沒提到：" + unused.join("、")]);
+    return out;
+  }
+  function renderChecks(el, list) {
+    var sym = { ok: "✓", warn: "!", bad: "✗" };
+    el.innerHTML = list.map(function (c) { return '<li class="' + c[0] + '"><span>' + sym[c[0]] + '</span><span>' + esc(c[1]) + '</span></li>'; }).join("");
+  }
+  var cLast = null;
+  function buildC() {
+    var s = cState(); if (s.min > s.max) { var t = s.min; s.min = s.max; s.max = t; }
+    var nr = checkName(s.name); setHint($("c-name-hint"), nr);
+    var files = cFiles(s), md = buildCText(s, files);
+    $("c-out").textContent = md;
+    var total = new TextEncoder().encode(md).length + files.reduce(function (n, f) { return n + new TextEncoder().encode(f.content).length; }, 0);
+    $("c-size").textContent = "技能包約 " + kb(total) + "・" + (files.length + 1) + " 個檔";
+    $("c-db-hint").textContent = s.picked.length ? "共 " + s.picked.reduce(function (n, d) { return n + d.items.length; }, 0) + " 句，打包成 references/comments_db.md（UTF-8）" : "沒有勾選任何領域，技能包不會附詞庫";
+    renderChecks($("c-check"), checksFor(md, files, nr));
+    var sample = { low: ["3 號：上課很專心、愛幫忙發作業、跳繩進步很多、有時候會和同學搶東西", "7 號：字寫得很漂亮、很安靜、希望多舉手發言"],
+      mid: ["3 號：數學計算又快又準、樂於教同學、桌面常常很亂", "7 號：閱讀量大、作文有創意、分組時比較被動"],
+      high: ["3 號：數學推理能力強、擔任班長負責、有時說話太直接", "7 號：熱愛閱讀、自然科實驗細心、上課較少發言"] }[s.band];
+    $("c-test").textContent = "@" + (s.name || "write-term-comments") + " 請為下面 2 位學生各寫一則學期評語：\n" + sample.join("\n");
+    cLast = { s: s, md: md, files: files };
+  }
+  ["c-name", "c-min", "c-max", "c-mine"].forEach(function (id) { $(id).addEventListener("input", buildC); });
+  ["c-call", "c-personality", "c-examples"].forEach(function (id) { $(id).addEventListener("change", buildC); });
+  $("c-band").addEventListener("change", function () { renderSubjects(); buildC(); });
+  $("c-dl").addEventListener("click", function () {
+    if (checkName(cLast.s.name)[0] === "bad") { $("c-status").textContent = "請先修正技能名稱"; return; }
+    download(cLast.s.name + ".zip", makeZip([{ name: "SKILL.md", content: cLast.md }].concat(cLast.files)));
+    $("c-status").textContent = "已下載 " + cLast.s.name + ".zip，到 Gemini「上傳技能」選這個檔";
+  });
+  $("c-copy").addEventListener("click", function () { copyText(cLast.md, $("c-status"), "已複製（手動貼上沒辦法附詞庫，建議用下載）"); });
+  $("c-test-copy").addEventListener("click", function () { copyText($("c-test").textContent, $("c-status"), "已複製測試句"); });
+  renderSubjects(); buildC();
+
+  /* ---------- 動手做：題庫 ---------- */
+  var MAX_FILE = 10 * 1024 * 1024, MAX_TOTAL = 20 * 1024 * 1024;
+  var atts = []; // {orig, name, data(Uint8Array), use, note}
+  function attName(orig, idx) {
+    if (!$("e-ascii").checked || isAscii(orig)) return "references/" + orig.replace(/[\\\/:*?"<>|]/g, "_");
+    var ext = (orig.match(/\.[A-Za-z0-9]+$/) || [""])[0].toLowerCase();
+    return "references/ref_" + String(idx + 1).padStart(2, "0") + ext;
+  }
+  function renameAll() {
+    var used = {};
+    atts.forEach(function (a, i) {
+      var n = attName(a.orig, i), base = n, k = 2;
+      while (used[n]) { n = base.replace(/(\.[^.]+)?$/, " (" + k++ + ")$1"); }
+      used[n] = 1; a.name = n;
+    });
+  }
+  async function addFiles(list) {
+    var msgs = [];
+    for (var i = 0; i < list.length; i++) {
+      var f = list[i], ext = (f.name.match(/\.([^.]+)$/) || ["", ""])[1].toLowerCase();
+      if (["pdf", "md", "txt", "csv"].indexOf(ext) < 0) { msgs.push(f.name + "：" + (ext === "docx" || ext === "doc" ? "Word 檔請先另存成 PDF" : "這種格式還沒實測過，先不開放")); continue; }
+      if (f.size > MAX_FILE) { msgs.push(f.name + "：" + mb(f.size) + " MB，超過 10 MB，請改在對話中上傳或用 Gemini Notebook"); continue; }
+      var total = atts.reduce(function (n, a) { return n + a.data.length; }, 0);
+      if (total + f.size > MAX_TOTAL) { msgs.push(f.name + "：加進去會超過合計 20 MB"); continue; }
+      var data = new Uint8Array(await f.arrayBuffer()), note = "";
+      if (ext !== "pdf") {
+        var dt = decodeText(data);
+        if (dt.enc === "Big5") { data = new TextEncoder().encode(dt.text); note = "Big5 已自動轉成 UTF-8"; }
+      }
+      atts.push({ orig: f.name, data: data, use: "", note: note });
+    }
+    renameAll(); renderAtts(); buildE();
+    $("e-att-sum").innerHTML = msgs.map(function (m) { return '<span class="warnc">✗ ' + esc(m) + "</span>"; }).join("<br>");
+  }
+  function renderAtts() {
+    $("e-atts").innerHTML = atts.map(function (a, i) {
+      return '<div class="att-row"><span class="p">' + esc(a.name) + '<small>' + esc(a.orig) + "・" + kb(a.data.length) + (a.note ? "・" + esc(a.note) : "") + '</small></span>' +
+        '<input type="text" data-use="' + i + '" placeholder="這個檔案是什麼（例如：期末考 A 卷）" value="' + esc(a.use) + '">' +
+        '<button type="button" class="btn ghost small" data-del="' + i + '">移除</button></div>';
+    }).join("");
+  }
+  $("e-atts").addEventListener("input", function (e) { var i = e.target.dataset.use; if (i != null) { atts[+i].use = e.target.value; buildE(); } });
+  $("e-atts").addEventListener("click", function (e) { var i = e.target.dataset.del; if (i != null) { atts.splice(+i, 1); renameAll(); renderAtts(); buildE(); } });
+  $("e-file").addEventListener("change", function () { addFiles(Array.from(this.files)); this.value = ""; });
+  $("e-ascii").addEventListener("change", function () { renameAll(); renderAtts(); buildE(); });
+  function dropZone(el, handler) {
+    el.addEventListener("dragover", function (e) { e.preventDefault(); el.classList.add("drag"); });
+    el.addEventListener("dragleave", function () { el.classList.remove("drag"); });
+    el.addEventListener("drop", function (e) { e.preventDefault(); el.classList.remove("drag"); handler(e.dataTransfer.files); });
+  }
+  dropZone($("e-drop"), function (fl) { addFiles(Array.from(fl)); });
+  var GRADE_CN = ["", "一", "二", "三", "四", "五", "六"];
+  function buildEText() {
+    var name = $("e-name").value.trim() || "make-exams", subj = $("e-subject").value, g = +$("e-grade").value, pub = $("e-pub").value.trim(), range = $("e-range").value.trim();
+    var flows = Array.prototype.slice.call($("e-flows").querySelectorAll("input:checked")).map(function (x) { return x.value; });
+    var basic = Math.max(0, Math.min(100, +$("e-basic").value || 0)), extra = $("e-extra").value.trim();
+    var scope = "國小" + subj + GRADE_CN[g] + "年級" + (pub ? "（" + pub + "版）" : "") + (range ? range : "");
+    var FN = { q: "出題", p: "考卷製作", r: "審題", a: "命題分析" }, kw = { q: "「出題」", p: "「考卷」", r: "「審題」", a: "「試題分析」、「命題分析」" };
+    var L = [];
+    L.push("---", "name: " + name, "description: 協助教師進行" + scope + "的" + flows.map(function (f) { return FN[f]; }).join("、") + "。使用時機：使用者提及" + flows.map(function (f) { return kw[f]; }).join("、") + "，或需要根據教材與題庫設計不重複的測驗題目時。", "---", "");
+    L.push("# 命題與審題助手（" + name + "）", "", "協助教師依據" + scope + "的教材與參考題庫，進行高品質的" + flows.map(function (f) { return FN[f]; }).join("、") + "。所有新編試題皆須經過情境重構與概念轉化，確保不與資料庫既有題目 100% 重複。", "");
+    L.push("## 參考資料庫索引（`references/`）", "");
+    if (atts.length) {
+      L.push("| 檔案路徑 | 內容說明 |", "| :--- | :--- |");
+      atts.forEach(function (a) { L.push("| `" + a.name + "` | " + (a.use || a.orig.replace(/\.[^.]+$/, "")) + " |"); });
+      L.push("");
+    } else L.push("本技能沒有附參考檔。", "");
+    L.push("沒有放進技能包的教材（例如課本、教冊）：需要時請使用者在對話中**另外上傳**；不要假裝讀過沒有提供的教材。", "");
+    L.push("## 核心原則", "", "1. **嚴禁照抄題庫**：產出的題目不可與參考資料中的現有試題完全相同，必須透過「替換生活情境」、「轉換問答角度（正向改逆向、因果互換）」、「重組誘答選項」、「結合圖表或時事資料判讀」等方式改寫。",
+      "2. **緊扣課綱與教材脈絡**：命題與審題前，先查閱參考資料與使用者上傳的教材，對齊學習內容與學習表現。",
+      "3. **適齡與評量信效度**：題幹精準、無歧義，符合" + GRADE_CN[g] + "年級的閱讀理解程度，避免雙重否定或無效誘答選項。", "");
+    L.push("## 工作流程", "");
+    var n = 0, CN = ["一", "二", "三", "四"];
+    if (flows.indexOf("q") >= 0) L.push("### " + CN[n++] + "、出題與題目設計", "", "1. 確認年級、單元範圍、題型、題數與難易度比例；若未指定，預設基礎概念題 " + basic + "%、情境應用與整合題 " + (100 - basic) + "%。", "2. 讀取對應單元的參考資料與使用者上傳的教材。", "3. 依核心概念編寫新題，並比對既有試卷，確認無高度雷同題目。", "4. 每題附上「標準答案」、「詳盡解析（說明正確原因與錯誤選項盲點）」及「對應單元概念與認知層次」。", "");
+    if (flows.indexOf("p") >= 0) L.push("### " + CN[n++] + "、考卷製作", "", "1. 參考既有試卷格式規劃大題，總分為 100 分。", "2. 以 Markdown 表格編製雙向細目表：題號、單元主題、認知層次（記憶、理解、應用、分析）、題型、配分。", "3. 依序提供「學生測驗卷（不含答案）」與「教師解析卷（含答案與解析）」。", "");
+    if (flows.indexOf("r") >= 0) L.push("### " + CN[n++] + "、審題與修訂建議", "", "1. 逐題檢核知識正確性、題幹清晰度、選項品質（唯一正解、誘答力、長度一致）與題庫重複度。", "2. 有疑義的題目提供「問題診斷」與「修訂後建議題目」。", "");
+    if (flows.indexOf("a") >= 0) L.push("### " + CN[n++] + "、命題分析", "", "1. 統計題型配分比例、各單元占分比重。", "2. 分析認知層次分布、圖表判讀與素養導向題目比例，以及整體難易度。", "3. 指出評量盲點，提供增刪或替換建議。", "");
+    L.push("## 注意事項", "", "- 區分學生用教材（學）與教師用教材（教），善用教師版的延伸資料設計高層次素養題。", "- 錯誤選項應反映學生常見迷思概念，避免明顯荒謬的選項。", "- 製作考卷時，務必核算配分，確保總分精準為 100 分。", "- 找不到相關資料時，直接說明「參考資料裡沒有」，請使用者補上傳，不要自行編造教材內容或頁碼。");
+    if (extra) extra.split(/\n+/).forEach(function (t) { t = t.trim(); if (t) L.push("- " + t.replace(/^[-・•]\s*/, "")); });
+    if (atts.length) L.push("", "## 參考檔案（需要時才開啟）", "", "- `references/` 內 " + atts.length + " 份檔案：出題、審題、比對重複題時開啟（清單見上方「參考資料庫索引」）");
+    return { name: name, md: L.join("\n") + "\n", flows: flows, subj: subj };
+  }
+  var eLast = null;
+  function buildE() {
+    var r = buildEText(), nr = checkName($("e-name").value.trim()); setHint($("e-name-hint"), nr);
+    $("e-out").textContent = r.md;
+    var files = atts.map(function (a) { return { name: a.name, content: a.data }; });
+    var total = new TextEncoder().encode(r.md).length + atts.reduce(function (n, a) { return n + a.data.length; }, 0);
+    $("e-size").textContent = "技能包約 " + kb(total) + "・" + (files.length + 1) + " 個檔";
+    var cl = checksFor(r.md, files, nr);
+    if (!r.flows.length) cl.push(["bad", "至少要勾一種工作"]);
+    if (!atts.length) cl.push(["warn", "沒有附參考檔：「不照抄題庫」沒有東西可以比，建議附幾份考卷或學習單"]);
+    var zh = atts.filter(function (a) { return !isAscii(a.name); });
+    if (zh.length) cl.push(["warn", zh.length + " 個檔名有中文，Gemini 還沒實測過"]);
+    renderChecks($("e-check"), cl);
+    var t = { q: "@" + r.name + " 請出 5 題選擇題，範圍是我附的考卷涵蓋的單元，每題附答案與解析。", p: "@" + r.name + " 請製作一份 100 分的考卷，先給雙向細目表，再給學生卷與教師解析卷。", r: "@" + r.name + " 請審下面這題：\n（ ）政府推動十大建設的主要目的是？①發展觀光 ②改善交通與重工業 ③增加稅收 ④發展農業", a: "@" + r.name + " 請分析我附的期末考 A 卷：題型配分、認知層次分布和評量盲點。" };
+    $("e-test").textContent = r.flows.length ? t[r.flows[0]] : "";
+    eLast = { r: r, files: files, ok: nr[0] !== "bad" && r.flows.length > 0 };
+  }
+  ["e-name", "e-pub", "e-range", "e-basic", "e-extra"].forEach(function (id) { $(id).addEventListener("input", buildE); });
+  ["e-subject", "e-grade"].forEach(function (id) { $(id).addEventListener("change", buildE); });
+  $("e-flows").addEventListener("change", buildE);
+  $("e-dl").addEventListener("click", function () {
+    if (!eLast.ok) { $("e-status").textContent = "請先修正上面的紅色項目"; return; }
+    download(eLast.r.name + ".zip", makeZip([{ name: "SKILL.md", content: eLast.r.md }].concat(eLast.files)));
+    $("e-status").textContent = "已下載 " + eLast.r.name + ".zip";
+  });
+  $("e-copy").addEventListener("click", function () { copyText(eLast.r.md, $("e-status"), "已複製（手動貼上沒辦法附檔，建議用下載）"); });
+  $("e-test-copy").addEventListener("click", function () { copyText($("e-test").textContent, $("e-status"), "已複製測試句"); });
+  buildE();
+  pickGroup("make-pick", "make", function (m) { $("make-c").hidden = m !== "c"; $("make-e").hidden = m !== "e"; });
+
+  /* ---------- 進階：技能包健檢 ---------- */
+  var OK_EXT = ["md", "pdf", "txt", "csv", "png", "jpg", "jpeg", "webp", "gif"];
+  async function healthCheck(file) {
+    var out = $("hc-out"), L = [];
+    out.innerHTML = '<p class="hint">讀取中…</p>';
+    try {
+      var files = await readZip(await file.arrayBuffer());
+      var skill = files.filter(function (f) { return /(^|\/)SKILL\.md$/i.test(f.name); });
+      L.push(["ok", "共 " + files.length + " 個檔、" + kb(file.size)]);
+      if (!skill.length) { L.push(["bad", "找不到 SKILL.md（Gemini 需要它才認得是技能）"]); }
+      else {
+        var sk = skill[0];
+        if (sk.name !== "SKILL.md") L.push(["warn", "SKILL.md 不在最外層（在 " + sk.name + "），上傳前請確認 Gemini 讀得到"]);
+        var md = sk.data ? decodeText(sk.data).text : "";
+        var name = (md.match(/^name:\s*(.*)$/m) || [])[1] || "";
+        var nr = checkName(name.trim());
+        L.push([nr[0] === "ok" ? "ok" : "warn", "name：「" + name.trim() + "」" + (nr[0] === "ok" ? "符合英文小寫＋連字號" : "不是英文小寫＋連字號（學習單教的格式；中文能不能用待實測）")]);
+        var desc = (md.match(/^description:\s*(.*)$/m) || [])[1] || "";
+        L.push([desc ? (desc.length <= 1024 ? "ok" : "bad") : "bad", desc ? "description " + desc.length + " 字" + (/使用時機/.test(desc) ? "，有寫使用時機" : "，建議寫出「使用時機：」") : "沒有 description"]);
+        var base = sk.name.replace(/SKILL\.md$/i, "");
+        var refs = (md.match(/`((?:references|assets)\/[^`*]+?)`/g) || []).map(function (x) { return x.slice(1, -1); }).filter(function (r, i, a) { return a.indexOf(r) === i; });
+        var have = files.map(function (f) { return f.name.indexOf(base) === 0 ? f.name.slice(base.length) : f.name; });
+        var miss = refs.filter(function (r) { return have.indexOf(r) < 0; });
+        L.push([miss.length ? "bad" : "ok", miss.length ? "SKILL.md 提到 " + refs.length + " 個檔，其中 " + miss.length + " 個不在技能包裡：" + miss.slice(0, 6).join("、") + (miss.length > 6 ? "…" : "") : "SKILL.md 提到的 " + refs.length + " 個檔都在"]);
+      }
+      var total = 0, zh = [];
+      files.forEach(function (f) {
+        total += f.size;
+        if (/SKILL\.md$/i.test(f.name)) return;
+        var ext = (f.name.match(/\.([^.\/]+)$/) || ["", ""])[1].toLowerCase();
+        if (f.size > MAX_FILE) L.push(["bad", f.name + "：" + mb(f.size) + " MB，超過 10 MB"]);
+        if (OK_EXT.indexOf(ext) < 0) L.push(["warn", f.name + "：." + ext + " 沒實測過（Word 請另存 PDF）"]);
+        if (!isAscii(f.name)) zh.push(f.name.split("/").pop());
+        if (["txt", "csv", "md"].indexOf(ext) >= 0 && f.data && decodeText(f.data).enc === "Big5") L.push(["bad", f.name + "：Big5 編碼，可能讀成亂碼（用下面的工具轉 UTF-8）"]);
+      });
+      if (total > MAX_TOTAL) L.push(["bad", "合計 " + mb(total) + " MB，超過 20 MB"]);
+      if (zh.length) L.push(["warn", zh.length + " 個檔名有中文，Gemini 還沒實測過（例如 " + zh.slice(0, 3).join("、") + "）"]);
+      var bad = L.filter(function (x) { return x[0] === "bad"; }).length, warn = L.filter(function (x) { return x[0] === "warn"; }).length;
+      out.innerHTML = '<p><b>' + esc(file.name) + '</b>：' + (bad ? '<span class="badc">' + bad + ' 個問題</span>' : '<span class="good">沒有問題</span>') + (warn ? '、<span class="warnc">' + warn + ' 個提醒</span>' : "") + '</p><ul class="check-list"></ul>';
+      renderChecks(out.querySelector("ul"), L);
+    } catch (e) { out.innerHTML = '<p class="badc">' + esc(e.message) + "</p>"; }
+  }
+  $("hc-file").addEventListener("change", function () { if (this.files[0]) healthCheck(this.files[0]); this.value = ""; });
+  dropZone($("hc-drop"), function (fl) { if (fl[0]) healthCheck(fl[0]); });
+
+  /* ---------- 進階：Big5 轉檔 ---------- */
+  $("big5-n").textContent = D.big5Files.length;
+  async function convertFiles(list) {
+    var rows = [];
+    for (var i = 0; i < list.length; i++) {
+      var f = list[i], r = decodeText(new Uint8Array(await f.arrayBuffer()));
+      rows.push({ name: f.name, enc: r.enc, text: r.text });
+    }
+    var out = $("b5-out");
+    out.innerHTML = '<ul class="check-list">' + rows.map(function (r, i) {
+      return '<li class="' + (r.enc === "Big5" ? "warn" : "ok") + '"><span>' + (r.enc === "Big5" ? "!" : "✓") + '</span><span><b>' + esc(r.name) + '</b>：' + (r.enc === "Big5" ? "Big5 → 已轉成 UTF-8 " : "本來就是 UTF-8 ") +
+        '<button type="button" class="btn ghost small" data-b5="' + i + '">下載</button><br><span class="hint">' + esc(r.text.slice(0, 80).replace(/\s+/g, " ")) + '…</span></span></li>';
+    }).join("") + "</ul>";
+    out.querySelectorAll("[data-b5]").forEach(function (b) {
+      b.addEventListener("click", function () { var r = rows[+b.dataset.b5]; download(r.name, new Blob([r.text.replace(/\r\n/g, "\n")], { type: "text/plain;charset=utf-8" })); });
+    });
+  }
+  $("b5-file").addEventListener("change", function () { convertFiles(Array.from(this.files)); this.value = ""; });
+  dropZone($("b5-drop"), function (fl) { convertFiles(Array.from(fl)); });
+
+  /* ---------- 進階：大小、四種叫法 ---------- */
+  $("exam-mb").textContent = mb(D.packages.exam.size);
+  var bigSum = D.examDb.filter(function (f) { return /課本_|教冊/.test(f[0]) && !/充電站/.test(f[0]); }).reduce(function (n, f) { return n + f[1]; }, 0);
+  $("big-mb").textContent = Math.round(bigSum / 1048576);
+  var CALLS = [
+    ["出題", "@make-social-exams 請根據 3-2 臺灣經濟發展，出 5 題選擇題和 3 題是非題，不要和附的期末考 A、B 卷重複，每題附答案、解析和認知層次。"],
+    ["考卷製作", "@make-social-exams 請製作第 3～4 單元的期末考卷，總分 100 分：先給雙向細目表，再給學生卷，最後給教師解析卷。"],
+    ["審題", "@make-social-exams 請審下面 3 題，逐題寫出問題診斷和修訂後的題目：\n1.（ ）十大建設大多和哪一項產業有關？①交通 ②農業 ③觀光 ④教育\n2.（ ）政府沒有不推動加工出口區。（是非題）\n3.（ ）都市人口增加的原因是？①工作機會多 ②工作機會多且生活便利 ③空氣好 ④房價便宜"],
+    ["命題分析", "@make-social-exams 請分析附的期末考 B 卷：題型配分比例、各單元占分、認知層次分布，指出評量盲點並給 2 個替換建議。"],
+    ["評語（多位學生）", "@write-term-comments 請為下面 3 位學生各寫一則評語，用表格（座號、評語、字數）：\n5 號：社會科報告做得很用心、擔任衛生股長負責、上課偶爾分心\n12 號：數學解題有自己的方法、喜歡打籃球、和同學起衝突時容易生氣\n18 號：英文進步很多、個性安靜、作業準時交"]
+  ];
+  $("calls").innerHTML = CALLS.map(function (c, i) {
+    return '<div class="test-box"><div class="head">' + c[0] + '<button class="btn ghost small" type="button" data-call="' + i + '">複製</button></div><pre>' + esc(c[1]) + '</pre><span class="status" id="call-st-' + i + '"></span></div>';
+  }).join("");
+  $("calls").addEventListener("click", function (e) { var i = e.target.dataset.call; if (i != null) copyText(CALLS[+i][1], $("call-st-" + i), "已複製"); });
+
+  $("app-ver").textContent = "松山國小研習頁 v" + VERSION + "・技能範本由松山國小提供・搭配 Gemini 技能教學助手";
+})();
+</script>
+</body>
+</html>

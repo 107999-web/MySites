@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>電磁作用 練習題庫</title>
+<style>
+  body { margin: 0; font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif; background: #F4F8F7; color: #1F2A2E; font-size: 20px; }
+  main { max-width: 680px; margin: 0 auto; padding: 20px; }
+  h1 { font-size: 28px; color: #1F5F5B; margin: 8px 0 16px; }
+  .bar { height: 14px; background: #DDE8E6; border-radius: 7px; overflow: hidden; }
+  .bar div { height: 100%; background: #2E8B84; width: 0; transition: width .3s; }
+  .card { background: #fff; border-radius: 16px; padding: 20px; margin-top: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  .opt { display: block; width: 100%; text-align: left; font-size: 20px; padding: 14px 16px; margin: 10px 0; border: 2px solid #CBD9D6; border-radius: 12px; background: #fff; cursor: pointer; }
+  .opt.right { border-color: #2E8B57; background: #E6F4EC; }
+  .opt.wrong { border-color: #D9534F; background: #FBEAEA; }
+  .btn { font-size: 20px; padding: 12px 22px; border: 0; border-radius: 12px; background: #1F5F5B; color: #fff; cursor: pointer; margin: 8px 8px 0 0; }
+  .btn.light { background: #E3ECEA; color: #1F5F5B; }
+  .feedback { margin-top: 12px; line-height: 1.6; }
+  .small { font-size: 15px; color: #5B6B70; }
+  footer { font-size: 14px; color: #5B6B70; text-align: center; margin: 24px 0; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🧲 電磁作用 練習題庫</h1>
+  <div class="small" id="progress-text"></div>
+  <div class="bar"><div id="bar"></div></div>
+
+  <div class="card" id="quiz">
+    <div id="question"></div>
+    <div id="options"></div>
+    <div class="feedback" id="feedback" hidden></div>
+    <button class="btn" id="next" hidden>下一題 →</button>
+  </div>
+
+  <div class="card" id="result" hidden>
+    <h2 id="score"></h2>
+    <div id="wrong-list"></div>
+    <button class="btn" id="redo">🔁 錯題重練</button>
+    <button class="btn light" id="restart">全部重來</button>
+    <button class="btn light" id="copy">📋 複製錯題</button>
+    <div class="small" id="copy-msg"></div>
+  </div>
+
+  <footer>題目整理自：自然 電磁作用（示範用課文），由我和 AI 一起出題，請對照課本</footer>
+</main>
+<script>
+// ===== 題目放在這裡：想加題目，就照同樣格式在最後加一組 { } =====
+// q：題目　options：選項（是非題就寫 ["對", "錯"]）　answer：正確選項的文字　explain：解說　source：課本出處
+var QUESTIONS = [
+  { q: "電流通過導線時，導線旁邊的指北針會怎樣？", options: ["指針偏轉", "完全不動", "變成紅色"], answer: "指針偏轉",
+    explain: "電流會產生磁場，所以指北針會偏轉。", source: "課文第 1 段" },
+  { q: "電磁鐵的線圈圈數越多，磁力會越強。", options: ["對", "錯"], answer: "對",
+    explain: "同樣的電流下，線圈越多圈，電磁鐵的磁力越強。", source: "課文第 2 段" },
+  { q: "下面哪一個方法「不能」讓電磁鐵的磁力變強？", options: ["增加電池數量", "增加線圈圈數", "把鐵釘換成塑膠棒"], answer: "把鐵釘換成塑膠棒",
+    explain: "鐵芯會讓磁力變強，換成塑膠棒磁力反而變弱。", source: "課文第 2 段" },
+  { q: "把電池的正負極接反，電磁鐵的什麼會改變？", options: ["磁極方向", "線圈顏色", "重量"], answer: "磁極方向",
+    explain: "電流方向相反，N 極和 S 極也會對調。", source: "課文第 3 段" },
+  { q: "電磁鐵關掉電源後，還是會一直有磁力。", options: ["對", "錯"], answer: "錯",
+    explain: "電磁鐵通電才有磁力，斷電後磁力就會消失，這是它和永久磁鐵不同的地方。", source: "課文第 3 段" }
+];
+
+function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+var round = [], index = 0, wrong = [];
+var $ = function (id) { return document.getElementById(id); };
+
+function start(list) {
+  round = shuffle(list); index = 0; wrong = [];
+  $("quiz").hidden = false; $("result").hidden = true; $("copy-msg").textContent = "";
+  show();
+}
+function show() {
+  var item = round[index];
+  $("progress-text").textContent = "第 " + (index + 1) + " 題／共 " + round.length + " 題";
+  $("bar").style.width = (index / round.length * 100) + "%";
+  $("question").textContent = (index + 1) + ". " + item.q;
+  $("options").innerHTML = "";
+  shuffle(item.options).forEach(function (text) {
+    var b = document.createElement("button");
+    b.className = "opt"; b.textContent = text;
+    b.onclick = function () { choose(b, item); };
+    $("options").appendChild(b);
+  });
+  $("feedback").hidden = true; $("next").hidden = true;
+}
+function choose(button, item) {
+  var buttons = $("options").querySelectorAll(".opt");
+  buttons.forEach(function (b) { b.disabled = true; if (b.textContent === item.answer) b.classList.add("right"); });
+  var ok = button.textContent === item.answer;
+  if (!ok) { button.classList.add("wrong"); wrong.push(item); }
+  $("feedback").innerHTML = (ok ? "✅ 答對了！" : "❌ 再想想～正確答案是「" + item.answer + "」") +
+    "<br>" + item.explain + "<br><span class='small'>出處：" + item.source + "</span>";
+  $("feedback").hidden = false; $("next").hidden = false;
+  $("next").textContent = index === round.length - 1 ? "看結果 →" : "下一題 →";
+}
+$("next").onclick = function () { index++; if (index < round.length) show(); else finish(); };
+function finish() {
+  $("bar").style.width = "100%";
+  $("quiz").hidden = true; $("result").hidden = false;
+  $("score").textContent = "答對 " + (round.length - wrong.length) + " 題／共 " + round.length + " 題";
+  $("wrong-list").innerHTML = wrong.length ? "<p>還要加強：</p><ul>" + wrong.map(function (w) { return "<li>" + w.q + "</li>"; }).join("") + "</ul>" : "<p>🎉 全部答對，明天再考一次確認記住了！</p>";
+  $("redo").hidden = wrong.length === 0; $("copy").hidden = wrong.length === 0;
+}
+$("redo").onclick = function () { start(wrong); };
+$("restart").onclick = function () { start(QUESTIONS); };
+$("copy").onclick = function () {
+  var text = "【錯題】電磁作用\n" + wrong.map(function (w, i) { return (i + 1) + ". " + w.q + "\n正確答案：" + w.answer + "\n解說：" + w.explain + "（" + w.source + "）"; }).join("\n\n");
+  navigator.clipboard.writeText(text).then(function () { $("copy-msg").textContent = "已複製，可以貼到錯題本"; },
+    function () { $("copy-msg").textContent = "不能自動複製，請自己選取上面的錯題"; });
+};
+start(QUESTIONS);
+</script>
+</body>
+</html>
