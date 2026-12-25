@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- 著作權所有 © 2026 Jyun Han Chen -->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>午夜圖書館・英文密室逃脫</title>
+<meta name="description" content="3D 英文密室逃脫：讀英文線索，解九個謎題，逃出午夜的魔法圖書館。每次題目都不一樣。">
+<meta name="theme-color" content="#0b1026">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="_base/base.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="stu">
+<canvas id="cv" hidden aria-label="3D 房間"></canvas>
+<div id="hud" hidden>
+  <div id="bar"><div class="room"><b id="rname"></b><span id="dots"></span></div><div class="clk"><b id="clk">0:00</b><span id="pts"></span></div>
+    <div class="btns"><button id="b-hint" title="提示（H）">💡<span>提示</span></button><button id="b-book" title="筆記本（N）">📔<span>筆記</span></button><button id="b-menu" title="選單（Esc）">☰<span>選單</span></button></div></div>
+  <div id="team" hidden></div>
+  <div id="tag" hidden></div>
+  <div id="owl"><p id="say"></p><img src="_lib/art/owl_point.webp" alt="貓頭鷹嚮導"></div>
+  <div id="bag"></div>
+  <div id="joy" hidden><i></i></div>
+</div>
+<div id="panel" hidden></div>
+<div id="app"></div>
+<div id="modal" hidden></div>
+<div id="fade"></div>
+<div id="turn"><div>📱↻</div><p>請把手機轉成橫的，畫面比較大喔！</p></div>
+<script src="_lib/three.bundle.js"></script>
+<script src="_base/base.js"></script>
+<script src="js/data.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/world.js"></script>
+<script src="js/rooms.js"></script>
+<script src="js/team.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

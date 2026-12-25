@@ -1,0 +1,51 @@
+/* 教室伺服器底座：共用樣式（base.css）
+ * ★ 正本在 03_教室管理/YYYYMMDD_教室伺服器底座/web/_base/，各工具裡的是同步過去的副本，請不要直接改。
+ * 工具自己的顏色：在自己的 CSS 改 --cb-main、--cb-main2 就好。 */
+:root {
+  --cb-main: #ff8fb8; --cb-main2: #ffd3e3; --cb-bg: #fff7f0; --cb-card: #fff; --cb-text: #4a3b35; --cb-sub: #8a7a70;
+  --cb-ok: #4cc38a; --cb-warn: #ffc24b; --cb-bad: #ff6b6b; --cb-radius: 16px; --cb-shadow: 0 4px 14px rgba(120, 80, 60, .12);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }   /* 工具的 CSS 寫了 display:flex 也不會蓋過 hidden（踩過：隱形蓋板擋住整個畫面） */
+body { margin: 0; background: var(--cb-bg); color: var(--cb-text); font-family: "Microsoft JhengHei UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif; }
+button { font: inherit; }
+.cb-btn { border: 0; border-radius: 999px; padding: .55em 1.2em; background: var(--cb-main2); color: var(--cb-text); cursor: pointer; font-weight: 700; transition: transform .1s, filter .1s; }
+.cb-btn:hover { filter: brightness(1.04); transform: translateY(-1px); }
+.cb-btn:active { transform: scale(.97); }
+.cb-btn.main { background: var(--cb-main); color: #fff; }
+.cb-btn.ghost { background: transparent; border: 2px solid var(--cb-main2); }
+.cb-btn.small { padding: .3em .8em; font-size: .9em; }
+.cb-btn:disabled { opacity: .5; cursor: default; transform: none; }
+.cb-in { font: inherit; border: 2px solid var(--cb-main2); border-radius: 10px; padding: .35em .6em; background: #fff; color: var(--cb-text); }
+textarea.cb-in { width: 100%; resize: vertical; }
+.cb-card { background: var(--cb-card); border-radius: var(--cb-radius); box-shadow: var(--cb-shadow); padding: 16px; }
+.cb-hint { color: var(--cb-sub); font-size: .9em; }
+.cb-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.cb-grow { flex: 1; }
+.cb-chip { display: inline-block; background: var(--cb-main2); border-radius: 999px; padding: .2em .8em; margin: 2px; font-size: .9em; }
+code { background: #f6ece6; padding: 0 .3em; border-radius: 4px; }
+
+/* 老師頁名單面板 */
+.cb-panel { background: var(--cb-card); border-radius: var(--cb-radius); box-shadow: var(--cb-shadow); padding: 10px 14px; margin-bottom: 14px; }
+.cb-panel details { margin-top: 8px; }
+.cb-panel summary { cursor: pointer; font-weight: 700; }
+.cb-online { font-weight: 700; }
+
+/* 學生登入 */
+.cb-modal { position: fixed; inset: 0; background: rgba(74, 59, 53, .45); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+.cb-dialog { background: #fff; border-radius: 22px; padding: 24px 28px; width: min(760px, 94vw); max-height: 90vh; overflow: auto; box-shadow: var(--cb-shadow); }
+.cb-dialog h2 { margin: 0 0 12px; }
+.cb-login label { display: block; margin: 8px 0; }
+.cb-seats { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.cb-seat { border: 2px solid var(--cb-main2); background: #fff; border-radius: 14px; padding: 10px 6px; cursor: pointer; font-size: 1em; }
+.cb-seat b { display: block; font-size: 1.4em; color: var(--cb-main); }
+.cb-seat.cls { font-size: 1.4em; font-weight: 700; padding: 18px 6px; }
+.cb-seat:hover { background: var(--cb-main2); }
+.cb-me { font-size: .95em; }
+
+/* 提示 */
+.cb-toasts { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 2000; }
+.cb-toast { background: #fff; border-left: 6px solid var(--cb-ok); border-radius: 12px; padding: 10px 16px; box-shadow: var(--cb-shadow); transition: opacity .4s, transform .4s; }
+.cb-toast.err { border-left-color: var(--cb-bad); }
+.cb-toast.out { opacity: 0; transform: translateX(30px); }
+.cb-offline { position: fixed; top: 0; left: 0; right: 0; background: var(--cb-bad); color: #fff; text-align: center; padding: 6px; z-index: 3000; font-weight: 700; }
